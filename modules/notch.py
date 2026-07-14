@@ -9,7 +9,7 @@ from fabric.widgets.image import Image
 from fabric.widgets.label import Label
 from fabric.widgets.revealer import Revealer
 from fabric.widgets.stack import Stack
-from gi.repository import Gdk, GLib, Gtk, Pango
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango
 
 import config.data as data
 from modules.cliphist import ClipHistory
@@ -28,6 +28,7 @@ from widgets.wayland import WaylandWindow as Window
 
 ACTIVE_TITLE_SPINNERS = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏◐◓◑◒|/-\\"
 ACTIVE_TITLE_MAX_CHARS = 30
+ACTIVE_WINDOW_ICON_SIZE = 20
 
 
 class Notch(Window):
@@ -178,7 +179,12 @@ class Notch(Window):
         )
 
         self.window_icon = Image(
-            name="notch-window-icon", icon_name="application-x-executable", icon_size=20
+            name="notch-window-icon",
+            icon_name="application-x-executable",
+            icon_size=ACTIVE_WINDOW_ICON_SIZE,
+            size=(ACTIVE_WINDOW_ICON_SIZE, ACTIVE_WINDOW_ICON_SIZE),
+            h_align="center",
+            v_align="center",
         )
 
         self._hyprland_connection = get_hyprland_connection()
@@ -742,7 +748,12 @@ class Notch(Window):
         return self.app_identifiers.get(normalized_id)
 
     def update_window_icon(self, app_id):
-        """Resolve an icon once per app class, not once per title update."""
+        """Resolve and normalize an icon once per app class.
+
+        DesktopApp caches its first loaded pixbuf regardless of the size later
+        requested. Without an explicit scale here, an app first shown in a
+        larger widget can make the compact notch grow beyond its 40px height.
+        """
         if not app_id or app_id == "unknown":
             self.window_icon.set_visible(False)
             return
@@ -750,7 +761,7 @@ class Notch(Window):
         self.window_icon.set_visible(True)
         normalized_id = app_id.casefold()
         if normalized_id not in self._window_icon_cache:
-            icon_size = 20
+            icon_size = ACTIVE_WINDOW_ICON_SIZE
             desktop_app = self.find_app(app_id)
             icon_pixbuf = (
                 desktop_app.get_icon_pixbuf(size=icon_size) if desktop_app else None
@@ -761,13 +772,21 @@ class Notch(Window):
                 icon_pixbuf = self.icon_resolver.get_icon_pixbuf(
                     app_id.split("-")[0], icon_size
                 )
+            if icon_pixbuf:
+                icon_pixbuf = icon_pixbuf.scale_simple(
+                    ACTIVE_WINDOW_ICON_SIZE,
+                    ACTIVE_WINDOW_ICON_SIZE,
+                    GdkPixbuf.InterpType.BILINEAR,
+                )
             self._window_icon_cache[normalized_id] = icon_pixbuf
 
         icon_pixbuf = self._window_icon_cache[normalized_id]
         if icon_pixbuf:
             self.window_icon.set_from_pixbuf(icon_pixbuf)
         else:
-            self.window_icon.set_from_icon_name("application-x-executable-symbolic", 20)
+            self.window_icon.set_from_icon_name(
+                "application-x-executable-symbolic", ACTIVE_WINDOW_ICON_SIZE
+            )
 
     def _on_active_window_event(self, _connection, event):
         if not event.data:
