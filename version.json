@@ -1,0 +1,8 @@
+{
+	"version": "5.0.3",
+	"pkg_update": false,
+	"changelog": [
+		"<b>tweak:</b> Default blur in trident.conf",
+		"<b>fix:</b> Language size"
+	]
+}

@@ -1,0 +1,269 @@
+#search-entry,
+#session-name-entry,
+#search-entry-walls {
+  font-weight: bold;
+  background-color: var(--surface);
+  color: var(--foreground);
+  border-radius: 16px;
+  padding: 10px;
+}
+
+/* App drawer: dense, keyboard-first, and deliberately quieter than a dashboard. */
+#app-launcher {
+  font-family: "Jost*", sans-serif;
+  background-color: #030507;
+  background-image: linear-gradient(
+    to bottom,
+    rgba(16, 20, 27, 0.98),
+    #030507 26%
+  );
+}
+
+#notch-content #app-launcher {
+  padding: 10px;
+}
+
+#launcher-box {
+  padding: 0 2px;
+}
+
+#launcher-search-row {
+  background-color: #080b10;
+  border: 1px solid alpha(var(--outline), 0.12);
+  border-radius: 13px;
+  padding: 3px;
+}
+
+#launcher-search-row #search-entry {
+  background-color: #05070b;
+  border-radius: 9px;
+  padding: 7px 9px;
+  font-size: 12px;
+}
+
+#launcher-search-row #search-entry image {
+  color: var(--primary);
+  margin-right: 6px;
+}
+
+#launcher-search-row #config-button,
+#launcher-search-row #close-button {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 3px;
+  border-radius: 10px;
+  background-color: #0b0f15;
+}
+
+#launcher-search-row #config-label,
+#launcher-search-row #close-label {
+  font-size: 18px;
+}
+
+#search-entry selection,
+#search-entry-walls selection,
+#session-name-entry selection {
+  color: var(--background);
+  background-color: var(--primary);
+}
+
+#close-button,
+#clear-button,
+#config-button,
+#new-session-button,
+#random-wall-button {
+  background-color: var(--surface);
+  border-radius: 40px;
+  padding: 8px;
+  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#close-button:hover,
+#close-button:focus,
+#clear-button:hover,
+#clear-button:focus,
+#config-button:hover,
+#config-button:focus,
+#new-session-button:hover,
+#new-session-button:focus,
+#random-wall-button:hover {
+  background-color: var(--surface-bright);
+  border-radius: 16px;
+}
+
+#close-button:active,
+#clear-button:active {
+  background-color: var(--red-dim);
+  border-radius: 40px;
+}
+
+#close-label,
+#clear-label {
+  color: var(--red-dim);
+  font-size: 24px;
+}
+
+#close-button:active #close-label,
+#clear-button:active #clear-label {
+  color: var(--shadow);
+}
+
+#config-button:active,
+#new-session-button:active,
+#random-wall-button:active {
+  background-color: var(--primary);
+  border-radius: 40px;
+}
+
+#config-label,
+#new-session-label,
+#random-wall-label {
+  color: var(--primary);
+  font-size: 24px;
+}
+
+#config-button:active #config-label,
+#new-session-button:active #new-session-label,
+#random-wall-button:active #random-wall-label {
+  color: var(--shadow);
+}
+
+#scrolled-window {
+  background-color: #05070a;
+  border: 1px solid alpha(var(--outline), 0.09);
+  border-radius: 13px;
+  padding: 4px;
+}
+
+#scrolled-window scrollbar {
+  padding: 2px;
+  margin-left: 3px;
+}
+
+#scrolled-window slider {
+  min-width: 7px;
+  min-height: 34px;
+}
+
+#scrolled-window scrollbar,
+#bluetooth-devices scrollbar,
+#network-ap-scrolled-window scrollbar {
+  border-radius: 10px;
+  background-color: var(--surface);
+  padding: 4px;
+  margin-left: 6px;
+}
+
+#scrolled-window slider,
+#bluetooth-devices slider,
+#network-ap-scrolled-window slider {
+  border-radius: 8px;
+  min-width: 16px;
+  min-height: 48px;
+  background-color: var(--primary);
+}
+
+#slot-button {
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 4px 8px;
+  min-height: 38px;
+  transition: background-color 90ms ease, border-color 90ms ease;
+}
+
+#slot-button:hover,
+#slot-button:focus,
+#slot-button:selected,
+#slot-button.selected {
+  background-image: linear-gradient(
+    to right,
+    alpha(var(--primary), 0.14),
+    #070a0e
+  );
+  border-color: alpha(var(--primary), 0.28);
+}
+
+#slot-button:active {
+  background-color: var(--primary);
+}
+
+#app-icon {
+  margin: 0 2px 0 0;
+}
+
+#app-label {
+  color: var(--foreground);
+  font-weight: bold;
+  font-size: 12px;
+}
+
+#slot-button:hover #app-label,
+#slot-button:focus #app-label,
+#slot-button:selected #app-label,
+#slot-button.selected #app-label {
+  color: var(--primary);
+}
+
+#slot-button:active #app-label {
+  color: var(--shadow);
+}
+
+#tmux-icon,
+#clip-icon {
+  font-size: 20px;
+  color: var(--primary);
+}
+
+#app-desc {
+  color: alpha(var(--outline), 0.78);
+  font-size: 9px;
+  margin-top: 1px;
+}
+
+#app-action {
+  color: alpha(var(--outline), 0.5);
+  font-family: "tabler-icons";
+  font-size: 14px;
+  padding: 5px;
+}
+
+#slot-button:hover #app-action,
+#slot-button.selected #app-action {
+  color: var(--primary);
+}
+
+#launcher-hint {
+  color: alpha(var(--outline), 0.72);
+  font-size: 9px;
+  padding: 0 2px;
+}
+
+#launcher-hint b {
+  color: var(--foreground);
+}
+
+#launcher-empty-state {
+  padding: 30px 14px;
+}
+
+#launcher-empty-icon {
+  color: alpha(var(--primary), 0.72);
+  font-family: "tabler-icons";
+  font-size: 26px;
+}
+
+#launcher-empty-title {
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: bold;
+}
+
+#launcher-empty-copy {
+  color: var(--outline);
+  font-size: 11px;
+}
+
+#clip-label {
+  font-weight: bold;
+}
