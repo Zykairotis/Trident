@@ -1,0 +1,5815 @@
+### styles/applets.css:1
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:8
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:15
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:16
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:24
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:29
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:30
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:36
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:37
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:42
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:43
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:47
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:53
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:57
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:73
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:77
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:81
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:85
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:86
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:99
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:105
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/applets.css:109
+1: #bluetooth-header,
+2- #network-header {
+3-   border: 2px solid var(--surface);
+4-   padding: 4px;
+5-   border-radius: 12px;
+6- }
+7- 
+8: #bluetooth-device,
+9- #wifi-ap-slot {
+10-   border: 2px solid var(--surface);
+11-   border-radius: 12px;
+12-   padding: 4px;
+13- }
+14- 
+15: #bluetooth-scan,
+16: #bluetooth-back,
+17- #network-refresh,
+18- #network-back {
+19-   background-color: var(--surface);
+20-   border-radius: 8px;
+21-   padding: 4px;
+22- }
+23- 
+24: #bluetooth-back-label,
+25- #network-back-label {
+26-   font-size: 20px;
+27- }
+28- 
+29: #bluetooth-scan:hover,
+30: #bluetooth-back:hover,
+31- #network-refresh:hover,
+32- #network-back:hover {
+33-   background-color: var(--surface-bright);
+34- }
+35- 
+36: #bluetooth-scan label,
+37: #bluetooth-toggle label,
+38- #wifi-connect-button label {
+39-   font-weight: bold;
+40- }
+41- 
+42: #bluetooth-text,
+43: #bluetooth-section {
+44-   font-weight: bold;
+45- }
+46- 
+47: #bluetooth-section {
+48-   background-color: var(--surface);
+49-   border-radius: 12px;
+50-   padding: 8px;
+51- }
+52- 
+53: #bluetooth-connection {
+54-   font-size: 20px;
+55- }
+56- 
+57: #bluetooth-connect,
+58- #wifi-connect-button {
+59-   font-weight: bold;
+60-   background-color: var(--surface);
+61-   border-radius: 8px;
+62-   padding: 8px;
+63- }
+64- 
+65- #wifi-connect-button.connected {
+66-   background-color: var(--green);
+67- }
+68- 
+69- #wifi-connect-button.connected label {
+70-   color: var(--shadow);
+71- }
+72- 
+73: #bluetooth-connect.connected {
+74-   background-color: var(--blue);
+75- }
+76- 
+77: #bluetooth-connect.connected label {
+78-   color: var(--shadow);
+79- }
+80- 
+81: #bluetooth-connect:hover {
+82-   background-color: var(--surface-bright);
+83- }
+84- 
+85: #bluetooth-paired,
+86: #bluetooth-available {
+87-   background-color: var(--surface);
+88-   border-radius: 20px;
+89-   padding: 4px;
+90- }
+91- 
+92- #bt-sep {
+93-   /*padding: 1px;*/
+94-   border-radius: 16px;
+95-   /*background-color: var(--surface);*/
+96-   /*margin: 0 16px;*/
+97- }
+98- 
+99: #bluetooth-scan-label,
+100- #network-refresh-label {
+101-   font-size: 20px;
+102-   color: var(--primary);
+103- }
+104- 
+105: #bluetooth-scan.scanning {
+106-   animation: blink 0.5s ease infinite;
+107- }
+108- 
+109: #bluetooth-scan-label.scanning {
+110-   animation: blink 0.5s ease infinite;
+111- }
+112- 
+113- @keyframes blink {
+114-   0% {
+115-     background-color: var(--blue);
+116-     color: var(--shadow);
+117-   }
+118-   50% {
+119-     background-color: var(--shadow);
+120-     color: var(--blue);
+121-   }
+
+---
+
+### styles/launcher.css:149
+144-   min-width: 7px;
+145-   min-height: 34px;
+146- }
+147- 
+148- #scrolled-window scrollbar,
+149: #bluetooth-devices scrollbar,
+150- #network-ap-scrolled-window scrollbar {
+151-   border-radius: 10px;
+152-   background-color: var(--surface);
+153-   padding: 4px;
+154-   margin-left: 6px;
+155- }
+156- 
+157- #scrolled-window slider,
+158: #bluetooth-devices slider,
+159- #network-ap-scrolled-window slider {
+160-   border-radius: 8px;
+161-   min-width: 16px;
+162-   min-height: 48px;
+163-   background-color: var(--primary);
+164- }
+165- 
+166- #slot-button {
+167-   background-color: transparent;
+168-   border: 1px solid transparent;
+169-   border-radius: 10px;
+170-   padding: 4px 8px;
+
+---
+
+### styles/launcher.css:158
+144-   min-width: 7px;
+145-   min-height: 34px;
+146- }
+147- 
+148- #scrolled-window scrollbar,
+149: #bluetooth-devices scrollbar,
+150- #network-ap-scrolled-window scrollbar {
+151-   border-radius: 10px;
+152-   background-color: var(--surface);
+153-   padding: 4px;
+154-   margin-left: 6px;
+155- }
+156- 
+157- #scrolled-window slider,
+158: #bluetooth-devices slider,
+159- #network-ap-scrolled-window slider {
+160-   border-radius: 8px;
+161-   min-width: 16px;
+162-   min-height: 48px;
+163-   background-color: var(--primary);
+164- }
+165- 
+166- #slot-button {
+167-   background-color: transparent;
+168-   border: 1px solid transparent;
+169-   border-radius: 10px;
+170-   padding: 4px 8px;
+
+---
+
+### styles/buttons.css:3
+1- /* === Botones Base === */
+2- #network-button,
+3: #bluetooth-button,
+4- #night-mode-button,
+5- #caffeine-button {
+6-   min-height: 52px;
+7-   border-radius: 16px;
+8-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+9- }
+10- 
+11- /* Tamaños y estilos específicos */
+12- #network-button,
+13: #bluetooth-button {
+14-   background-color: unset;
+15-   padding: 0;
+16- }
+17- 
+18- #night-mode-button,
+19- #caffeine-button {
+20-   background-color: var(--primary);
+21-   padding: 0 10px;
+22- }
+23- 
+24- #night-mode-button.disabled,
+25- #caffeine-button.disabled {
+
+---
+
+### styles/buttons.css:13
+1- /* === Botones Base === */
+2- #network-button,
+3: #bluetooth-button,
+4- #night-mode-button,
+5- #caffeine-button {
+6-   min-height: 52px;
+7-   border-radius: 16px;
+8-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+9- }
+10- 
+11- /* Tamaños y estilos específicos */
+12- #network-button,
+13: #bluetooth-button {
+14-   background-color: unset;
+15-   padding: 0;
+16- }
+17- 
+18- #night-mode-button,
+19- #caffeine-button {
+20-   background-color: var(--primary);
+21-   padding: 0 10px;
+22- }
+23- 
+24- #night-mode-button.disabled,
+25- #caffeine-button.disabled {
+
+---
+
+### styles/buttons.css:33
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:34
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:41
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:49
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:50
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:51
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:58
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:65
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:66
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:72
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:79
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:80
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:88
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:93
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:99
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:107
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:115
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:121
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:127
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:137
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:145
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }
+
+---
+
+### styles/buttons.css:153
+28- }
+29- 
+30- /* Botones internos (status y menú) */
+31- #network-status-button,
+32- #network-menu-button,
+33: #bluetooth-status-button,
+34: #bluetooth-menu-button {
+35-   background-color: var(--primary);
+36-   padding: 0 8px;
+37-   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+38- }
+39- 
+40- #network-menu-button,
+41: #bluetooth-menu-button {
+42-   border-left: 1px solid var(--outline);
+43-   min-width: 24px;
+44- }
+45- 
+46- /* Estados Hover para todos los botones relevantes */
+47- #network-status-button:hover,
+48- #network-menu-button:hover,
+49: #bluetooth-status-button:hover,
+50: #bluetooth-menu-button:hover,
+51: #bluetooth-button:hover,
+52- #night-mode-button:hover,
+53- #caffeine-button:hover {
+54-   background-color: var(--foreground);
+55- }
+56- 
+57- #network-menu-button:active,
+58: #bluetooth-menu-button:active {
+59-   border-radius: 0 26px 26px 0;
+60- }
+61- 
+62- /* Estados Disabled */
+63- #network-status-button.disabled,
+64- #network-menu-button.disabled,
+65: #bluetooth-status-button.disabled,
+66: #bluetooth-menu-button.disabled {
+67-   background-color: var(--surface);
+68-   border-radius: 26px 0 0 26px;
+69- }
+70- 
+71- #network-menu-button.disabled,
+72: #bluetooth-menu-button.disabled {
+73-   border-left: 1px solid var(--surface-bright);
+74-   border-radius: 0 26px 26px 0;
+75- }
+76- 
+77- #network-status-button.disabled:hover,
+78- #network-menu-button.disabled:hover,
+79: #bluetooth-status-button.disabled:hover,
+80: #bluetooth-menu-button.disabled:hover,
+81- #night-mode-button.disabled:hover,
+82- #caffeine-button.disabled:hover {
+83-   background-color: var(--surface-bright);
+84- }
+85- 
+86- /* Bordes diferenciados para botones compuestos */
+87- #network-status-button,
+88: #bluetooth-status-button {
+89-   border-radius: 16px 0 0 16px;
+90- }
+91- 
+92- #network-menu-button,
+93: #bluetooth-menu-button {
+94-   border-radius: 0 16px 16px 0;
+95- }
+96- 
+97- /* === Estilos de Iconos === */
+98- #network-icon,
+99: #bluetooth-icon,
+100- #night-mode-icon,
+101- #caffeine-icon {
+102-   color: var(--shadow);
+103-   font-size: 24px;
+104- }
+105- 
+106- #network-icon.disabled,
+107: #bluetooth-icon.disabled,
+108- #night-mode-icon.disabled,
+109- #caffeine-icon.disabled {
+110-   color: var(--outline);
+111- }
+112- 
+113- /* === Estilos de Etiquetas de Menú === */
+114- #network-menu-label,
+115: #bluetooth-menu-label {
+116-   color: var(--shadow);
+117-   font-size: 16px;
+118- }
+119- 
+120- #network-menu-label.disabled,
+121: #bluetooth-menu-label.disabled {
+122-   color: var(--outline);
+123- }
+124- 
+125- /* === Estilos de Etiquetas Principales === */
+126- #network-label,
+127: #bluetooth-label,
+128- #night-mode-label,
+129- #caffeine-label {
+130-   color: var(--shadow);
+131-   font-size: 14px;
+132-   font-weight: bold;
+133-   /* margin-bottom: -4px; */
+134- }
+135- 
+136- #network-label.disabled,
+137: #bluetooth-label.disabled,
+138- #night-mode-label.disabled,
+139- #caffeine-label.disabled {
+140-   color: var(--outline);
+141- }
+142- 
+143- /* === Estilos de Texto de Estado === */
+144- #network-ssid,
+145: #bluetooth-status,
+146- #night-mode-status,
+147- #caffeine-status {
+148-   color: var(--surface-bright);
+149-   font-size: 12px;
+150- }
+151- 
+152- #network-ssid.disabled,
+153: #bluetooth-status.disabled,
+154- #night-mode-status.disabled,
+155- #caffeine-status.disabled {
+156-   color: var(--outline);
+157- }

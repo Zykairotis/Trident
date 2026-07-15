@@ -159,6 +159,7 @@ class HyprConfGUI(Window):
                 "prefix_restart_inspector",
                 "suffix_restart_inspector",
             ),
+            ("UI Debug Picker", "prefix_ui_debug", "suffix_ui_debug"),
         ]
 
         for i, (label_text, prefix_key, suffix_key) in enumerate(bindings):
@@ -805,6 +806,7 @@ class HyprConfGUI(Window):
         component_display_names = {
             "updater": "Trident Updater",
             "otherplayers": "Other Players (turn on if your player not showing up)",
+            "debug_ui": "UI Debug Mode (widget dropper)",
         }
         num_components = len(component_display_names)
         rows_per_column = (num_components + 2) // 2  # Ceiling division
@@ -833,6 +835,35 @@ class HyprConfGUI(Window):
             components_grid.attach(switch_container, col + 1, row, 1, 1)
 
             self.misc_switches[component_name] = component_switch
+
+        glass_row = rows_per_column
+        glass_label = Label(
+            label="Glass UI / UX",
+            h_align="start",
+            v_align="center",
+            tooltip_text=(
+                "Enable translucent Trident surfaces and Hyprland blur for "
+                "the bar, notch, dashboard, launcher, and popups"
+            ),
+        )
+        components_grid.attach(glass_label, 0, glass_row, 1, 1)
+        glass_switch_container = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        glass_switch_container.set_halign(Gtk.Align.START)
+        glass_switch_container.set_valign(Gtk.Align.CENTER)
+        self.glass_switch = Gtk.Switch(
+            active=bind_vars.get("glass_enabled", True)
+        )
+        glass_switch_container.add(self.glass_switch)
+        components_grid.attach(glass_switch_container, 1, glass_row, 1, 1)
+
+        glass_hint = Label(
+            markup=(
+                "<small>Applies after Save: one glass shell with lighter "
+                "cards and stronger controls</small>"
+            ),
+            h_align="start",
+        )
+        components_grid.attach(glass_hint, 0, glass_row + 1, 4, 1)
         return scrolled_window
 
     def create_system_tab(self):
@@ -1210,6 +1241,7 @@ class HyprConfGUI(Window):
             )
         for component_name, switch in self.misc_switches.items():
             current_bind_vars_snapshot[f"misc_{component_name}"] = switch.get_active()
+        current_bind_vars_snapshot["glass_enabled"] = self.glass_switch.get_active()
 
         current_bind_vars_snapshot["metrics_visible"] = {
             k: s.get_active() for k, s in self.metrics_switches.items()
@@ -1468,6 +1500,9 @@ class HyprConfGUI(Window):
             self.ws_chinese_switch.set_sensitive(self.ws_num_switch.get_active())
             self.special_ws_switch.set_active(
                 settings_utils.bind_vars.get("bar_hide_special_workspace", True)
+            )
+            self.glass_switch.set_active(
+                settings_utils.bind_vars.get("glass_enabled", True)
             )
 
             default_theme_val = DEFAULTS.get("bar_theme", "Pills")

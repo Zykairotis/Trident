@@ -17,11 +17,27 @@
   color: var(--primary);
 }
 
+#column-header-entry {
+  padding: 4px 8px;
+  font-weight: bold;
+  color: var(--primary);
+  background-color: var(--shadow);
+  border-radius: 8px;
+  border: 1px solid var(--primary);
+  min-width: 80px;
+}
+
 #kanban-note {
   background-color: var(--surface);
   border-radius: 4px;
   padding: 8px;
   margin-bottom: 4px;
+}
+
+#kanban-note .kanban-masked {
+  letter-spacing: 1px;
+  opacity: 0.85;
+  font-family: monospace;
 }
 
 #kanban-row:first-child > * > * {
@@ -35,7 +51,19 @@
 #inline-editor {
   border: 2px solid var(--surface-bright);
   border-radius: 12px;
-  padding: 8px;
+  padding: 4px;
+}
+
+#inline-editor textview,
+#inline-editor .view {
+  background-color: transparent;
+  color: var(--foreground);
+}
+
+#inline-editor textview.kanban-secret,
+#inline-editor .view.kanban-secret {
+  opacity: 0.7;
+  font-family: monospace;
 }
 
 #kanban-btn,
@@ -43,6 +71,8 @@
   background-color: var(--surface);
   border-radius: 8px;
   padding: 4px;
+  min-width: 28px;
+  min-height: 28px;
 }
 
 #kanban-btn {
@@ -61,7 +91,7 @@
 
 #kanban-btn-label,
 #kanban-btn-neg {
-  font-size: 20px;
+  font-size: 18px;
   color: var(--primary);
 }
 

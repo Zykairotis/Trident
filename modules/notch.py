@@ -127,6 +127,7 @@ class Notch(Window):
 
         super().__init__(
             name="notch",
+            title="trident-notch",
             layer="top",
             anchor=anchor_val,
             margin=current_margin_str,
@@ -135,6 +136,8 @@ class Notch(Window):
             visible=True,
             all_visible=True,
         )
+        if data.GLASS_ENABLED:
+            self.add_style_class("glass-enabled")
 
         self._typed_chars_buffer = ""
         self._launcher_transitioning = False
@@ -297,6 +300,18 @@ class Notch(Window):
                 self.cliphist,
             ],
         )
+        self.stack.add_style_class("glass-shell")
+        for page, style_class in (
+            (self.launcher, "glass-launcher"),
+            (self.dashboard, "glass-dashboard"),
+            (self.overview, "glass-overview"),
+            (self.emoji, "glass-emoji"),
+            (self.power, "glass-power"),
+            (self.tools, "glass-toolbox"),
+            (self.tmux, "glass-tmux"),
+            (self.cliphist, "glass-clipboard"),
+        ):
+            page.add_style_class(style_class)
 
         if data.PANEL_THEME == "Panel":
             self.stack.add_style_class("panel")
@@ -492,9 +507,32 @@ class Notch(Window):
 
         return False
 
+    def _capture_input(self):
+        self._release_input()
+        self._hyprland_connection.send_command(
+            "/keyword bind , escape, exec, sh -c \"fabric-cli exec trident 'notch.close_notch()'; hyprctl keyword unbind ', escape'\""
+        )
+        self._hyprland_connection.send_command(
+            "/keyword bindn , mouse:272, exec, sh -c \"fabric-cli exec trident 'notch._release_keyboard()'; hyprctl keyword unbind ', mouse:272'\""
+        )
+
+    def _release_input(self):
+        self._hyprland_connection.send_command("/keyword unbind , escape")
+        self._hyprland_connection.send_command("/keyword unbind , mouse:272")
+
+    def _claim_keyboard(self):
+        self._capture_input()
+        self.set_keyboard_mode("exclusive")
+
+    def _release_keyboard(self):
+        self.set_keyboard_mode("on-demand")
+
     def close_notch(self):
+        self._release_input()
         if self.stack.get_visible_child() == self.launcher:
             self.launcher.prepare_close()
+        if self.stack.get_visible_child() == self.cliphist:
+            self.cliphist.cancel_pending()
         self.set_keyboard_mode("none")
         self.notch_box.remove_style_class("open")
         self.stack.remove_style_class("open")
@@ -533,7 +571,7 @@ class Notch(Window):
                     self.close_notch()
                     return
 
-                self.set_keyboard_mode("exclusive")
+                self._claim_keyboard()
                 self.dashboard.go_to_section("widgets")
                 self.applet_stack.set_visible_child(self.nwconnections)
                 return
@@ -547,7 +585,7 @@ class Notch(Window):
                     self.close_notch()
                     return
 
-                self.set_keyboard_mode("exclusive")
+                self._claim_keyboard()
                 self.dashboard.go_to_section("widgets")
                 self.applet_stack.set_visible_child(self.btdevices)
                 return
@@ -561,7 +599,7 @@ class Notch(Window):
                     self.close_notch()
                     return
 
-                self.set_keyboard_mode("exclusive")
+                self._claim_keyboard()
                 self.dashboard.go_to_section("widgets")
                 self.applet_stack.set_visible_child(self.nhistory)
                 return
@@ -629,7 +667,7 @@ class Notch(Window):
             target_widget_on_stack = self.dashboard
             hide_bar_revealers = True
 
-        self.set_keyboard_mode("exclusive")
+        self._claim_keyboard()
         self.stack.set_visible_child(target_widget_on_stack)
 
         if action_on_open:
@@ -910,7 +948,7 @@ class Notch(Window):
             self.launcher.search_entry.grab_focus()
             return
 
-        self.set_keyboard_mode("exclusive")
+        self._claim_keyboard()
 
         for style in [
             "launcher",

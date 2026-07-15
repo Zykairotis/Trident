@@ -1138,6 +1138,8 @@ class NotificationContainer(Box):
         self._server.connect("notification-added", self.on_new_notification)
         self._pending_removal = False
         self._is_destroying = False
+        self._destroy_timeout_id = None
+        self._destroy_generation = 0
 
         self.stack = Gtk.Stack(
             name="notification-stack",
@@ -1221,7 +1223,14 @@ class NotificationContainer(Box):
             notification_history_instance.add_notification(new_box)
             return
 
+        # The previous final notification may still be waiting for the hide
+        # animation to finish. Complete that old cleanup before inserting the
+        # new widget, otherwise its delayed callback would delete this new
+        # notification and leave the revealers showing an empty stack.
+        self._finish_pending_destroy()
+
         notification = fabric_notif.get_notification_from_id(id)
+        self._destroyed_notifications.discard(notification.id)
         new_box = NotificationBox(notification)
         new_box.set_container(self)
         notification.connect("closed", self.on_notification_closed)
@@ -1340,10 +1349,19 @@ class NotificationContainer(Box):
 
             if len(self.notifications) == 1:
                 self._is_destroying = True
+                self.navigation_revealer.set_reveal_child(False)
                 self.main_revealer.set_reveal_child(False)
-                GLib.timeout_add(
+                self._destroy_generation += 1
+                generation = self._destroy_generation
+                if self._destroy_timeout_id is not None:
+                    try:
+                        GLib.source_remove(self._destroy_timeout_id)
+                    except GLib.Error:
+                        pass
+                self._destroy_timeout_id = GLib.timeout_add(
                     self.main_revealer.get_transition_duration(),
                     self._destroy_container,
+                    generation,
                 )
                 return
 
@@ -1369,14 +1387,30 @@ class NotificationContainer(Box):
         except Exception as e:
             logger.error(f"Error closing notification: {e}")
 
-    def _destroy_container(self):
+    def _finish_pending_destroy(self):
+        if self._destroy_timeout_id is None:
+            return
         try:
+            GLib.source_remove(self._destroy_timeout_id)
+        except GLib.Error:
+            pass
+        self._destroy_timeout_id = None
+        self._destroy_container(self._destroy_generation)
+
+    def _destroy_container(self, generation):
+        if generation != self._destroy_generation:
+            return False
+        try:
+            self._destroy_timeout_id = None
             self.notifications.clear()
             self._destroyed_notifications.clear()
             for child in self.stack.get_children():
                 self.stack.remove(child)
                 child.destroy()
             self.current_index = 0
+            self.navigation_revealer.set_reveal_child(False)
+            self.main_revealer.set_reveal_child(False)
+            self.update_navigation_buttons()
         except Exception as e:
             logger.error(f"Error cleaning up the container: {e}")
         finally:

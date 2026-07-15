@@ -41,6 +41,8 @@ DOCK_THEME = "Pills"
 
 PANEL_THEME = "Notch"
 DATETIME_12H_FORMAT = False  # Default value if config file doesn't exist
+DEBUG_UI = False
+GLASS_ENABLED = True
 
 
 def load_config():
@@ -79,6 +81,13 @@ if os.path.exists(CONFIG_FILE):
     PANEL_THEME = config.get("panel_theme", "Pills")
     UPDATER = config.get("misc_updater", True)
     OTHERPLAYERS = config.get("misc_otherplayers", False)
+    debug_ui_env = os.environ.get("TRIDENT_DEBUG_UI")
+    DEBUG_UI = (
+        debug_ui_env.lower() in {"1", "true", "yes", "on"}
+        if debug_ui_env is not None
+        else config.get("misc_debug_ui", False)
+    )
+    GLASS_ENABLED = config.get("glass_enabled", True)
     BAR_HIDE_SPECIAL_WORKSPACE = config.get("bar_hide_special_workspace", True)
     PANEL_POSITION = config.get(PANEL_POSITION_KEY, PANEL_POSITION_DEFAULT)
     NOTIF_POS = config.get(NOTIF_POS_KEY, NOTIF_POS_DEFAULT)
@@ -143,6 +152,13 @@ else:
     PANEL_THEME = "Notch"
     UPDATER = "misc_updater", True
     OTHERPLAYERS = "misc_otherplayers", False
+    DEBUG_UI = os.environ.get("TRIDENT_DEBUG_UI", "").lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+    GLASS_ENABLED = True
     PANEL_POSITION = PANEL_POSITION_DEFAULT
     DESKTOP_WIDGETS = True
     NOTIF_POS = NOTIF_POS_DEFAULT

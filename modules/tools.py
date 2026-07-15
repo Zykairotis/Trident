@@ -53,6 +53,11 @@ Enter: HEX
 Shift+Enter: RGB
 Ctrl+Enter: HSV"""
 
+tooltip_ui_debug = """<b><u>UI Debug Picker</u></b>
+Hover: Preview widget identity
+Left Click: Select and copy
+Right Click / Esc: Cancel"""
+
 tooltip_gamemode = "<b>Game Mode</b>"
 tooltip_pomodoro = "<b>Pomodoro Timer</b>"
 tooltip_emoji = "<b>Emoji Picker</b>"
@@ -159,6 +164,17 @@ class Toolbox(Box):
             v_align="center",
         )
 
+        self.btn_ui_debug = Button(
+            name="toolbox-button",
+            tooltip_markup=tooltip_ui_debug,
+            child=Label(name="ui-debug-picker-icon", markup=icons.colorpicker),
+            on_clicked=self.arm_ui_debug,
+            h_expand=False,
+            v_expand=False,
+            h_align="center",
+            v_align="center",
+        )
+
         self.btn_gamemode = Button(
             name="toolbox-button",
             tooltip_markup=tooltip_gamemode,
@@ -246,6 +262,7 @@ class Toolbox(Box):
             ),
             self.btn_ocr,
             self.btn_color,
+            *([self.btn_ui_debug] if data.DEBUG_UI else []),
             Box(
                 name="tool-sep",
                 h_expand=False,
@@ -271,6 +288,16 @@ class Toolbox(Box):
 
     def close_menu(self):
         self.notch.close_notch()
+
+    def arm_ui_debug(self, *_args):
+        self.close_menu()
+        GLib.timeout_add(300, self._arm_ui_debug_after_close)
+
+    def _arm_ui_debug_after_close(self):
+        ui_debug = getattr(self.notch, "ui_debug", None)
+        if ui_debug is not None:
+            ui_debug.arm_dropper()
+        return False
 
     def ssfull(self, *args, mockup=False):
         cmd = f"bash {SCREENSHOT_SCRIPT} p"

@@ -198,7 +198,7 @@ tooltip > * {
 
 #button-bar:hover #button-bar-label {
   border-radius: 12px;
-  background-color: var(--surface_bright);
+  background-color: var(--surface-bright);
 }
 
 #button-bar:active #button-bar-label {

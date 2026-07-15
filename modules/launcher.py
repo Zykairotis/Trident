@@ -33,6 +33,7 @@ class AppLauncher(Box):
             all_visible=False,
             **kwargs,
         )
+        self.add_style_class("glass-launcher")
 
         self.notch = notch
         self.selected_index = -1

@@ -382,6 +382,7 @@ class Cell(Gtk.EventBox):
 class Pins(Gtk.Box):
     def __init__(self, **kwargs):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self.get_style_context().add_class("glass-pins")
 
         self.loading_state = True
         self.monitored_paths = set()

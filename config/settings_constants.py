@@ -59,6 +59,8 @@ DEFAULTS = {
     "wallpapers_dir": WALLPAPERS_DIR_DEFAULT,
     "prefix_restart_inspector": "SUPER CTRL ALT",
     "suffix_restart_inspector": "B",
+    "prefix_ui_debug": "SUPER CTRL",
+    "suffix_ui_debug": "I",
     "bar_position": "Top",  # New default position setting
     "vertical": False,  # Kept for backward compatibility
     "centered_bar": False,
@@ -103,6 +105,11 @@ DEFAULTS = {
     "widgets_sysinfo_visible": True,
     "misc_updater": True,
     "misc_otherplayers": False,
+    "misc_debug_ui": False,
+    "glass_enabled": True,
+    "glass_blur_size": 8,
+    "glass_blur_passes": 2,
+    "glass_vibrancy": 0.17,
     "widgets_qoutetype": "stoic",
     "bar_metrics_disks": ["/"],
     "metrics_visible": {

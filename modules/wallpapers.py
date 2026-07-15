@@ -30,6 +30,7 @@ class WallpaperSelector(Box):
             shutil.rmtree(old_cache_dir)
 
         super().__init__(name="wallpapers", spacing=4, orientation="v", h_expand=False, v_expand=False, **kwargs)
+        self.add_style_class("glass-wallpapers")
         os.makedirs(self.CACHE_DIR, exist_ok=True)
 
         # Process old wallpapers: use os.scandir for efficiency and only loop

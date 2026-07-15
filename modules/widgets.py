@@ -163,4 +163,7 @@ class Widgets(Box):
         self.applet_stack.set_visible_child(self.notification_history)
 
     def show_network_applet(self):
-        self.notch.open_notch("network_applet")
+        # Switch applet in-place (same as show_bt). Do not route through
+        # open_notch("network_applet") — that path toggles closed on a second
+        # click and dismisses the whole dashboard (Escape-like).
+        self.applet_stack.set_visible_child(self.network_connections)

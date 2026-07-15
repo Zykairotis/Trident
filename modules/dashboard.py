@@ -33,12 +33,13 @@ class Dashboard(Box):
             visible=True,
             all_visible=True,
         )
+        self.add_style_class("glass-dashboard")
 
         self.notch = kwargs["notch"]
 
         self.widgets = Widgets(notch=self.notch)
         self.pins = Pins()
-        self.kanban = Kanban()
+        self.kanban = Kanban(notch=self.notch)
         self.wallpapers = WallpaperSelector()
         self.mixer = Mixer()
 

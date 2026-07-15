@@ -41,6 +41,16 @@
 >
 > - You need a functioning Hyprland installation. <br>
 > - You need to install plasma-browser-integration for mpris and cava to work as it is intended <br>
+> - Full dependency inventory, Arch/Ubuntu/other steps, feature map, and verification: **[install.md](install.md)**
+
+### Dependency lists
+
+| File | Purpose |
+| --- | --- |
+| [`requirements.txt`](requirements.txt) | Python / pip packages |
+| [`requirements-arch.txt`](requirements-arch.txt) | Arch pacman + AUR packages |
+| [`requirements-ubuntu.txt`](requirements-ubuntu.txt) | Ubuntu/Debian apt-oriented packages |
+| [`install.md`](install.md) | Complete install guide (all distros, tools, GI, scripts) |
 
 ### Arch Linux
 
@@ -53,59 +63,27 @@
 curl -fsSL https://raw.githubusercontent.com/Zykairotis/Trident/main/install.sh | bash
 ```
 
-### Manual Installation
-- Aur/Pacman:
-  - [`Fabric`](https://github.com/Fabric-Development/fabric)
-  - [`fabric-cli`](https://github.com/Fabric-Development/fabric-cli)
-  - [`Gray`](https://github.com/Fabric-Development/gray)
-  - [`Matugen`](https://github.com/InioX/matugen)
-  - [`acpi`](https://github.com/acpica/acpica)
-  - [`brightnessctl`](https://github.com/Hummer12007/brightnessctl)
-  - [`cava`](https://github.com/karlstav/cava)
-  - [`gnome-bluetooth-3.0`](https://github.com/GNOME/gnome-bluetooth)
-  - [`gpu-screen-recorder`](https://git.dec05eba.com/gpu-screen-recorder/)
-  - [`grimblast`](https://github.com/hyprwm/contrib/tree/main/grimblast)
-  - [`hypridle`](https://github.com/hyprwm/hypridle)
-  - [`hyprlock`](https://github.com/hyprwm/hyprlock)
-  - [`hyprpicker`](https://github.com/hyprwm/hyprpicker)
-  - [`hyprsunset`](https://github.com/hyprwm/hyprsunset)
-  - [`imagemagick`](https://github.com/ImageMagick/ImageMagick)
-  - [`libnotify`](https://github.com/GNOME/libnotify)
-  - [`noto-fonts-emoji`](https://github.com/androlabs/emoji-archlinux)
-  - [`playerctl`](https://github.com/altdesktop/playerctl)
-  - [`swappy`](https://github.com/jtheoof/swappy)
-  - [`swww`](https://github.com/LGFae/swww)
-  - [`hyprshot`]()
-  - [`tesseract`](https://github.com/tesseract-ocr/tesseract)
-  - [`uwsm`](https://github.com/Vladimir-csp/uwsm)
-  - [`cantarell-fonts-0.100`](https://fonts.google.com/specimen/Cantarell)
-  - [`wl-clipboard`](https://github.com/bugaevc/wl-clipboard)
-  - [`wlinhibit`](https://github.com/0x5a4/wlinhibit)
-  - [`grimblast-git`](https://github.com/hyprwm/contrib/blob/main/grimblast/grimblast)
-  - [`tmux`](https://github.com/tmux/tmux/wiki)
-  - `nvtop`
-  - [`webp-pixbuf-loader`]()
-- Python dependencies:
-  - [ijson](https://pypi.org/project/ijson/)
-  - [pillow](https://pypi.org/project/pillow/)
-  - [psutil](https://pypi.org/project/psutil/)
-  - [requests](https://pypi.org/project/requests/)
-  - [setproctitle](https://pypi.org/project/setproctitle/)
-  - [toml](https://pypi.org/project/toml/)
-  - [pywayland]()
-  - [numpy](https://numpy.org/)
-  - [watchdog](https://pypi.org/project/watchdog/)
-  - [PyGObject]()
-- Fonts (automated on first run):
-  - [Zed Sans](https://github.com/zed-industries/zed-fonts)
-  - [Tabler Icons](https://tabler.io/icons)
+### Manual installation (summary)
 
-3. Download and run Trident:
+1. Install system packages from [`requirements-arch.txt`](requirements-arch.txt) or [`requirements-ubuntu.txt`](requirements-ubuntu.txt) (see [install.md](install.md) for Fedora/others and tools that must be built from source).
+2. Install Python deps:
+
+   ```bash
+   cd ~/.config/trident
+   python3 -m venv .venv && source .venv/bin/activate
+   pip install -r requirements.txt
+   pip install git+https://github.com/Fabric-Development/fabric.git
+   ```
+
+3. Install fonts (Zed Sans + bundled Tabler Icons), `chmod +x scripts/*.sh`, source `config/hypr/trident.conf` from Hyprland.
+4. Run:
 
    ```bash
    git clone https://github.com/Zykairotis/Trident.git ~/.config/trident
    uwsm-app ~/.config/trident/.venv/bin/python ~/.config/trident/main.py
    ```
+
+Core stack: [Fabric](https://github.com/Fabric-Development/fabric), [fabric-cli](https://github.com/Fabric-Development/fabric-cli), [Gray](https://github.com/Fabric-Development/gray), Hyprland tools (`hypridle`, `hyprlock`, `hyprpicker`, `hyprshot`, `hyprsunset`), `swww`, `matugen`, `cliphist`, `cava`, `playerctl`, `brightnessctl`, `wl-clipboard`, `uwsm`, and more — full command list in [install.md §12](install.md#12-external-commands-used).
 
 <h2>Using this configuration</h2>
 
@@ -121,6 +99,11 @@ The active Hyprland integration is loaded from
 | <kbd>Super</kbd> + <kbd>Tab</kbd> | Open workspace overview |
 | <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> | Reload CSS |
 | <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>B</kbd> | Restart Trident |
+| <kbd>Super</kbd> + <kbd>I</kbd> | Open Trident Settings (Glass UI toggle is under Miscellaneous) |
+| <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>I</kbd> | Arm the UI Debug Picker |
+
+Clipboard History keeps the full system `cliphist` database but displays only
+the newest 50 entries in Trident to keep `Super+V` responsive.
 
 ### Application drawer
 
@@ -145,7 +128,20 @@ Regex examples:
 Regex mode starts only after the closing `/`. An invalid or unfinished pattern
 is treated as ordinary text, so it cannot crash the drawer.
 
+### Glass UI
+
+Open Settings with <kbd>Super</kbd>+<kbd>I</kbd>, choose **Miscellaneous**, and
+toggle **Glass UI / UX**. Select **Apply & Reload** to regenerate the named
+Hyprland layer rules and restart Trident. The full material hierarchy and
+troubleshooting steps are documented in [docs/glass-ui.md](docs/glass-ui.md).
+
 ### Logs and troubleshooting
+
+To identify a Trident UI element, enable **UI Debug Mode** in Settings →
+Miscellaneous and press <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>I</kbd>. Hover an
+element and left-click to copy its widget path, geometry, layout state, and
+source references. See [docs/ui-debug.md](docs/ui-debug.md) for the complete
+picker and `fabric-cli` guide.
 
 For a development restart with a persistent live log:
 
@@ -216,4 +212,3 @@ Trident is maintained by [Zykairotis](https://github.com/Zykairotis).
 ## Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=Zykairotis/Trident&type=Date)](https://star-history.com/#Zykairotis/Trident&Date)
-

@@ -240,6 +240,55 @@ def generate_hyprconf() -> str:
     bar_position = bind_vars.get("bar_position", "Top")
     is_vertical = bar_position in ["Left", "Right"]
     animation_type = "slidefadevert" if is_vertical else "slidefade"
+    glass_enabled = bool(bind_vars.get("glass_enabled", True))
+    if glass_enabled:
+        blur_size = max(1, min(20, int(bind_vars.get("glass_blur_size", 8))))
+        blur_passes = max(1, min(6, int(bind_vars.get("glass_blur_passes", 2))))
+        vibrancy = max(
+            0.0, min(1.0, float(bind_vars.get("glass_vibrancy", 0.17)))
+        )
+        glass_properties = """    blur = on
+    blur_popups = on
+    ignore_alpha = 0.08
+"""
+        blur_effect_settings = f"""        size = {blur_size}
+        passes = {blur_passes}
+        new_optimizations = true
+        ignore_opacity = true
+        noise = 0.011
+        contrast = 1.02
+        brightness = 0.90
+        vibrancy = {vibrancy:.3f}
+        vibrancy_darkness = 0.08"""
+    else:
+        glass_properties = ""
+        # Preserve Trident's original compositor blur configuration while the
+        # optional glass material is disabled.
+        blur_effect_settings = """        size = 1
+        passes = 3
+        new_optimizations = true
+        contrast = 1
+        brightness = 1"""
+
+    glass_layer_rules = f"""
+layerrule {{
+    name = trident-bar-glass
+    match:namespace = ^trident-bar$
+    no_anim = true
+{glass_properties}}}
+
+layerrule {{
+    name = trident-notch-glass
+    match:namespace = ^trident-notch$
+    no_anim = true
+{glass_properties}}}
+
+layerrule {{
+    name = trident-fabric-no-animation
+    match:namespace = ^fabric$
+    no_anim = true
+}}
+"""
 
     return f"""exec-once = uwsm-app {home}/.venv/bin/python {home}/.config/{APP_NAME}/main.py
 exec = pgrep -x "hypridle" > /dev/null || uwsm app -- hypridle
@@ -268,15 +317,28 @@ bind = {bind_vars.get('prefix_power', 'SUPER')}, {bind_vars.get('suffix_power', 
 bind = {bind_vars.get('prefix_caffeine', 'SUPER SHIFT')}, {bind_vars.get('suffix_caffeine', 'M')}, exec, $fabricSend 'notch.dashboard.widgets.buttons.caffeine_button.toggle_inhibit(external=True)' # Toggle Caffeine
 bind = {bind_vars.get('prefix_css', 'SUPER SHIFT')}, {bind_vars.get('suffix_css', 'B')}, exec, $fabricSend 'app.set_css()' # Reload CSS
 bind = {bind_vars.get('prefix_restart_inspector', 'SUPER CTRL ALT')}, {bind_vars.get('suffix_restart_inspector', 'B')}, exec, killall {APP_NAME}; uwsm-app {home}/.venv/bin/python {home}/.config/{APP_NAME}/main.py # Restart with inspector
+bind = {bind_vars.get('prefix_ui_debug', 'SUPER CTRL')}, {bind_vars.get('suffix_ui_debug', 'I')}, exec, $fabricSend 'ui_debug.arm_dropper()' # Pick Trident UI element
 bind = {bind_vars["prefix_config"]}, {bind_vars["suffix_config"]}, exec,uwsm app -- {home}/.venv/bin/python {home}/.config/{APP_NAME}/config/config.py
 bind = {bind_vars.get("prefix_mixer", "SUPER")}, {bind_vars.get("suffix_mixer", "M")}, exec, $fabricSend 'notch.open_notch("mixer")' # Audio Mixer
+
+submap = ui-debug
+bind = , return, exec, sh -c "fabric-cli exec {APP_NAME} 'ui_debug.select_pointer()'; hyprctl dispatch submap reset"
+bind = , KP_Enter, exec, sh -c "fabric-cli exec {APP_NAME} 'ui_debug.select_pointer()'; hyprctl dispatch submap reset"
+bind = , escape, exec, sh -c "fabric-cli exec {APP_NAME} 'ui_debug.cancel()'; hyprctl dispatch submap reset"
+bind = {bind_vars.get('prefix_ui_debug', 'SUPER CTRL')}, {bind_vars.get('suffix_ui_debug', 'I')}, exec, sh -c "fabric-cli exec {APP_NAME} 'ui_debug.cancel()'; hyprctl dispatch submap reset"
+submap = reset
 
 
 # Wallpapers directory: {bind_vars.get('wallpapers_dir', f'~/.config/{APP_NAME}/assets/wallpapers_example')}
 
 source = {home}/.config/{APP_NAME}/config/hypr/colors.conf
 
-layerrule = noanim, fabric
+# Keep the global blur engine available for layer surfaces, but opt every
+# ordinary client window out. The named layer rules below opt only Trident's
+# Bar and Notch back in, so transparent terminals and other apps stay sharp.
+windowrule = no_blur true, match:class .*
+
+{glass_layer_rules}
 
 exec = cp $wallpaper ~/.current.wall
 
@@ -295,12 +357,8 @@ cursor {{
 
 decoration {{
     blur {{
-        enabled = yes
-        size = 1
-        passes = 3
-        new_optimizations = yes
-        contrast = 1
-        brightness = 1
+        enabled = true
+{blur_effect_settings}
     }}
     rounding = 14
     shadow {{

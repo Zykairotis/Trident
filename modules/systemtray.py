@@ -112,6 +112,10 @@ class SystemTray(Gtk.Box):
             menu = item.get_menu()
             if menu:
                 menu.set_name("system-tray-menu")
+                if data.GLASS_ENABLED:
+                    # Gtk.Menu may be a separate popup toplevel, so it cannot
+                    # rely on ancestry from the Bar's glass-enabled class.
+                    menu.get_style_context().add_class("glass-popup")
                 menu.popup_at_widget(
                     button,
                     Gdk.Gravity.SOUTH,

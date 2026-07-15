@@ -16,6 +16,7 @@ from config.data import (
     HOME_DIR,
     UPDATER,
     DESKTOP_WIDGETS,
+    DEBUG_UI,
 )
 
 
@@ -26,6 +27,7 @@ from modules.notch import Notch
 from modules.deskwidgets import Deskwidgets
 from modules.notifications import NotificationPopup
 from modules.updater import run_updater
+from utils.ui_debug import UiDebug
 
 
 def prioritize_ui_scope():
@@ -112,6 +114,11 @@ if __name__ == "__main__":
     app = Application(
         f"{APP_NAME}", bar, notch, dock, notification, corners, widgets
     )  # Make sure corners is added to the app
+
+    ui_debug = UiDebug(enabled=DEBUG_UI).install(
+        app, [bar, notch, dock, notification, corners, widgets]
+    )
+    notch.ui_debug = ui_debug
 
     def set_css():
         app.set_stylesheet_from_file(
