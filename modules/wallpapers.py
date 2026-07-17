@@ -4,6 +4,8 @@ import hashlib
 import os
 import random  # <--- AÑADIDO
 import shutil
+import subprocess
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 from fabric.utils.helpers import exec_shell_command_async
@@ -22,6 +24,9 @@ import modules.icons as icons
 
 class WallpaperSelector(Box):
     CACHE_DIR = f"{data.CACHE_DIR}/thumbs"  # Changed from wallpapers to thumbs
+    THUMBNAIL_SIZE = 96
+    MIN_COLUMN_SPACING = 6
+    ROW_SPACING = 18
 
     def __init__(self, **kwargs):
         # Delete the old cache directory if it exists
@@ -55,6 +60,8 @@ class WallpaperSelector(Box):
         self.thumbnails = []
         self.thumbnail_queue = []
         self.executor = ThreadPoolExecutor(max_workers=4)  # Shared executor
+        self.wallpaper_executor = ThreadPoolExecutor(max_workers=1)
+        self._wallpaper_request_id = 0
 
         # Variable to control the selection (similar to AppLauncher)
         self.selected_index = -1
@@ -65,9 +72,16 @@ class WallpaperSelector(Box):
         self.viewport.set_pixbuf_column(0)
         # Hide text column so only the image is shown
         self.viewport.set_text_column(-1)
-        self.viewport.set_item_width(0)
+        self.viewport.set_selection_mode(Gtk.SelectionMode.SINGLE)
+        self.viewport.set_item_width(self.THUMBNAIL_SIZE)
+        self.viewport.set_item_padding(0)
+        self.viewport.set_column_spacing(self.MIN_COLUMN_SPACING)
+        self.viewport.set_row_spacing(self.ROW_SPACING)
+        self.viewport.set_margin(0)
+        self.viewport.connect("button-release-event", self.on_wallpaper_clicked)
         self.viewport.connect("item-activated", self.on_wallpaper_selected)
-        # self.viewport.connect("selection-changed", self._on_selection_changed) # Removed connection
+        self.viewport.connect("size-allocate", self.on_viewport_size_allocate)
+        self._viewport_layout = None
 
         self.scrolled_window = ScrolledWindow(
             name="scrolled-window",
@@ -222,20 +236,8 @@ class WallpaperSelector(Box):
 
         file_name = random.choice(self.files)
         full_path = os.path.join(data.WALLPAPERS_DIR, file_name)
-        selected_scheme = self.scheme_dropdown.get_active_id()
-        current_wall = os.path.expanduser(f"~/.current.wall")
+        self.apply_wallpaper(full_path)
 
-        if os.path.isfile(current_wall) or os.path.islink(current_wall): # Check for link too
-            os.remove(current_wall)
-        os.symlink(full_path, current_wall)
-
-        if self.matugen_switcher.get_active():
-            exec_shell_command_async(f'matugen image "{full_path}" -t {selected_scheme}')
-        else:
-            exec_shell_command_async(
-                f'swww img "{full_path}" -t outer --transition-duration 1.5 --transition-step 255 --transition-fps 60 -f Nearest'
-            )
-        
         print(f"Set random wallpaper: {file_name}")
 
         if external:
@@ -306,6 +308,44 @@ class WallpaperSelector(Box):
         elif len(model) > 0:
             self.update_selection(0)
 
+    def on_viewport_size_allocate(self, iconview, allocation):
+        """Fit as many thumbnail columns as possible across the viewport."""
+        width = allocation.width
+        if width <= 0:
+            return
+
+        columns = max(
+            1,
+            (width + self.MIN_COLUMN_SPACING)
+            // (self.THUMBNAIL_SIZE + self.MIN_COLUMN_SPACING),
+        )
+        spacing = (
+            max(
+                self.MIN_COLUMN_SPACING,
+                (width - columns * self.THUMBNAIL_SIZE) // (columns - 1),
+            )
+            if columns > 1
+            else 0
+        )
+        layout = (columns, spacing)
+        if layout != self._viewport_layout:
+            iconview.set_columns(columns)
+            iconview.set_column_spacing(spacing)
+            self._viewport_layout = layout
+
+    def on_wallpaper_clicked(self, iconview, event):
+        """Apply a wallpaper on a normal single left click."""
+        if event.button != Gdk.BUTTON_PRIMARY:
+            return False
+
+        path = iconview.get_path_at_pos(int(event.x), int(event.y))
+        if path is None:
+            return False
+
+        self.update_selection(path.get_indices()[0])
+        self.on_wallpaper_selected(iconview, path)
+        return True
+
     def on_wallpaper_selected(self, iconview, path):
         print(f"[WALLPAPER] Click detected on path: {path}")
         model = iconview.get_model()
@@ -324,26 +364,162 @@ class WallpaperSelector(Box):
         if not os.path.exists(full_path):
             print(f"[WALLPAPER] ERROR: File does not exist!")
             return
+        self.apply_wallpaper(full_path)
+
+    def apply_wallpaper(self, full_path):
+        """Persist and apply a wallpaper using the available Wayland backend."""
+        current_wall = os.path.expanduser("~/.current.wall")
+        temporary_link = f"{current_wall}.tmp"
+        try:
+            if os.path.lexists(temporary_link):
+                os.remove(temporary_link)
+            os.symlink(full_path, temporary_link)
+            os.replace(temporary_link, current_wall)
+        except OSError as error:
+            print(f"[WALLPAPER] ERROR updating {current_wall}: {error}")
+            return
+
         selected_scheme = self.scheme_dropdown.get_active_id()
-        print(f"[WALLPAPER] Scheme: {selected_scheme}")
-        current_wall = os.path.expanduser(f"~/.current.wall")
-        if os.path.isfile(current_wall) or os.path.islink(current_wall):
-            os.remove(current_wall)
-        os.symlink(full_path, current_wall)
-        print(f"[WALLPAPER] Symlink created")
-        if self.matugen_switcher.get_active():
-            # Matugen is enabled: run the normal command.
-            cmd = f'matugen image "{full_path}" -t {selected_scheme}'
-            print(f"[WALLPAPER] Running: {cmd}")
-            exec_shell_command_async(cmd)
-        else:
-            # Matugen is disabled: run the alternative swww command.
-            cmd = f'swww img "{full_path}" -t outer --transition-duration 1.5 --transition-step 255 --transition-fps 60 -f Nearest'
-            print(f"[WALLPAPER] Running: {cmd}")
-            exec_shell_command_async(
-                f'swww img "{full_path}" -t outer --transition-duration 1.5 --transition-step 255 --transition-fps 60 -f Nearest'
+        print(f"[WALLPAPER] Current wallpaper: {full_path}")
+        self._wallpaper_request_id += 1
+        request_id = self._wallpaper_request_id
+        self.wallpaper_executor.submit(
+            self._apply_wallpaper_job,
+            request_id,
+            full_path,
+            self.matugen_switcher.get_active(),
+            selected_scheme,
+        )
+
+    def _apply_wallpaper_job(
+        self, request_id, full_path, generate_theme, selected_scheme
+    ):
+        # A rapid series of clicks can leave queued work behind. Only the most
+        # recent request is allowed to start or generate a palette.
+        if request_id != self._wallpaper_request_id:
+            return
+        self._apply_with_available_backend(full_path)
+        if not generate_theme or request_id != self._wallpaper_request_id:
+            return
+
+        command = ["matugen", "image", full_path, "-t", selected_scheme]
+        print(f"[WALLPAPER] Generating theme for: {full_path}")
+        try:
+            result = subprocess.run(
+                command,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=30,
+                check=False,
             )
-        print(f"[WALLPAPER] Command executed successfully")
+        except (OSError, subprocess.SubprocessError) as error:
+            print(f"[WALLPAPER] ERROR running matugen: {error}")
+            return
+
+        if result.returncode != 0:
+            print(f"[WALLPAPER] ERROR from matugen: {result.stderr.strip()}")
+        else:
+            print(f"[WALLPAPER] Theme generated for: {full_path}")
+
+    @staticmethod
+    def _backend_is_ready(client):
+        try:
+            return subprocess.run(
+                [client, "query"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=1,
+                check=False,
+            ).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            return False
+
+    @classmethod
+    def _apply_with_available_backend(cls, full_path):
+        backends = [
+            ("awww", "awww-daemon"),
+            ("swww", "swww-daemon"),
+        ]
+
+        # Prefer a daemon which is already serving this session, then fall back
+        # to the first fully installed backend.
+        selected = next(
+            (
+                backend
+                for backend in backends
+                if shutil.which(backend[0]) and cls._backend_is_ready(backend[0])
+            ),
+            None,
+        )
+        if selected is None:
+            selected = next(
+                (
+                    backend
+                    for backend in backends
+                    if shutil.which(backend[0]) and shutil.which(backend[1])
+                ),
+                None,
+            )
+        if selected is None:
+            print("[WALLPAPER] ERROR: neither awww nor swww is installed")
+            return False
+
+        client, daemon = selected
+        if not cls._backend_is_ready(client):
+            try:
+                subprocess.Popen(
+                    [daemon, "--quiet"],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    start_new_session=True,
+                )
+            except OSError as error:
+                print(f"[WALLPAPER] ERROR starting {daemon}: {error}")
+                return False
+
+            for _ in range(20):
+                if cls._backend_is_ready(client):
+                    break
+                time.sleep(0.1)
+            else:
+                print(f"[WALLPAPER] ERROR: {daemon} did not become ready")
+                return False
+
+        command = [
+            client,
+            "img",
+            full_path,
+            "-t",
+            "outer",
+            "--transition-duration",
+            "1.5",
+            "--transition-step",
+            "255",
+            "--transition-fps",
+            "60",
+            "-f",
+            "Nearest",
+        ]
+        try:
+            result = subprocess.run(
+                command,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=15,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError) as error:
+            print(f"[WALLPAPER] ERROR running {client}: {error}")
+            return False
+
+        if result.returncode != 0:
+            print(f"[WALLPAPER] ERROR from {client}: {result.stderr.strip()}")
+            return False
+
+        print(f"[WALLPAPER] Applied with {client}: {full_path}")
+        return True
 
     def on_scheme_changed(self, combo):
         selected_scheme = combo.get_active_id()
@@ -483,7 +659,10 @@ class WallpaperSelector(Box):
                     right = left + side
                     bottom = top + side
                     img_cropped = img.crop((left, top, right, bottom))
-                    img_cropped.thumbnail((96, 96), Image.Resampling.LANCZOS)
+                    img_cropped.thumbnail(
+                        (self.THUMBNAIL_SIZE, self.THUMBNAIL_SIZE),
+                        Image.Resampling.LANCZOS,
+                    )
                     img_cropped.save(cache_path, "PNG")
             except Exception as e:
                 print(f"Error processing {file_name}: {e}")

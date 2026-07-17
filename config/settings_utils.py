@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -284,6 +285,12 @@ layerrule {{
 {glass_properties}}}
 
 layerrule {{
+    name = trident-notification-glass
+    match:namespace = ^trident-notification$
+    no_anim = true
+{glass_properties}}}
+
+layerrule {{
     name = trident-fabric-no-animation
     match:namespace = ^fabric$
     no_anim = true
@@ -393,6 +400,60 @@ def ensure_face_icon():
             shutil.copy(default_icon_path, face_icon_path)
         except Exception as e:
             print(f"Error copying default face icon: {e}")
+
+
+def ensure_single_trident_source(hypr_path: str) -> int:
+    """Keep exactly one Trident source directive in hyprland.conf.
+
+    Apply & Reload used to search for the entire generated comment block. An
+    existing source under a custom comment was therefore missed and appended
+    again, causing every shortcut to execute twice. Match the directive itself
+    and remove any duplicates instead.
+
+    Returns the number of duplicate directives removed.
+    """
+    path = Path(os.path.expanduser(hypr_path))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = path.read_text() if path.exists() else ""
+    home = re.escape(os.path.expanduser("~"))
+    source_pattern = re.compile(
+        rf"^\s*source\s*=\s*(?:~|{home})/\.config/{re.escape(APP_NAME)}/"
+        rf"config/hypr/{re.escape(APP_NAME)}\.conf\s*(?:#.*)?$"
+    )
+
+    output = []
+    found_source = False
+    duplicates_removed = 0
+    for line in text.splitlines(keepends=True):
+        if not source_pattern.match(line.rstrip("\r\n")):
+            output.append(line)
+            continue
+        if not found_source:
+            output.append(line)
+            found_source = True
+            continue
+        duplicates_removed += 1
+        # Remove only the generated orphan comment paired with an appended
+        # duplicate, never a user's descriptive comment around the first copy.
+        if output and output[-1].strip() == f"# {APP_NAME_CAP}":
+            output.pop()
+
+    if not found_source:
+        if output and not output[-1].endswith("\n"):
+            output[-1] += "\n"
+        output.extend(
+            [
+                f"\n# {APP_NAME_CAP}\n",
+                f"source = ~/.config/{APP_NAME}/config/hypr/{APP_NAME}.conf\n",
+            ]
+        )
+
+    updated = "".join(output)
+    if updated != text:
+        temp_path = path.with_suffix(path.suffix + ".tmp")
+        temp_path.write_text(updated)
+        os.replace(temp_path, path)
+    return duplicates_removed
 
 
 def backup_and_replace(src: str, dest: str, config_name: str):

@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import subprocess
@@ -12,12 +13,24 @@ from fabric.widgets.entry import Entry
 from fabric.widgets.image import Image
 from fabric.widgets.label import Label
 from fabric.widgets.scrolledwindow import ScrolledWindow
-from gi.repository import Gdk, GdkPixbuf, GLib
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 
 import modules.icons as icons
 
 DISPLAY_LIMIT = 50
 BATCH_SIZE = 10
+TERMINAL_CLASSES = {
+    "alacritty",
+    "com.mitchellh.ghostty",
+    "foot",
+    "kitty",
+    "org.wezfurlong.wezterm",
+    "org.wezfurlong.wezterm-gui",
+    "rio",
+    "terminator",
+    "wezterm",
+    "xterm",
+}
 
 
 class ClipHistory(Box):
@@ -35,6 +48,10 @@ class ClipHistory(Box):
         
         self.notch = kwargs["notch"]
         self.selected_index = -1
+        self._hovered_item_id = None
+        self._paste_target_class = ""
+        self._paste_target_address = ""
+        self._last_paste_debug = None
         self._arranger_handler = 0
         self.clipboard_items = []
         self._displayed_items = []
@@ -115,6 +132,7 @@ class ClipHistory(Box):
         self._loading = False
         self._pending_updates = False
         self.selected_index = -1
+        self._hovered_item_id = None
         self._cancel_arranger()
         return False
 
@@ -130,6 +148,7 @@ class ClipHistory(Box):
     def open(self):
         """Open the clipboard history panel and load items"""
         self.cancel_pending()
+        self._remember_paste_target()
         self._is_open = True
         self._loading = True
         self.search_entry.set_text("")
@@ -141,6 +160,24 @@ class ClipHistory(Box):
             args=(session_generation,),
             daemon=True,
         ).start()
+
+    def _remember_paste_target(self):
+        """Remember the client beneath the layer surface before pasting."""
+        try:
+            result = subprocess.run(
+                ["hyprctl", "activewindow", "-j"],
+                capture_output=True,
+                check=True,
+                timeout=2,
+            )
+            active_window = json.loads(result.stdout)
+            self._paste_target_class = str(
+                active_window.get("class", "")
+            ).casefold()
+            self._paste_target_address = str(active_window.get("address", ""))
+        except (OSError, ValueError, subprocess.SubprocessError):
+            self._paste_target_class = ""
+            self._paste_target_address = ""
 
     def _load_clipboard_items(self, session_generation):
         try:
@@ -332,7 +369,7 @@ class ClipHistory(Box):
                         ),
                     ],
                 ),
-                tooltip_text="Image in clipboard",
+                tooltip_text="Image · Shift+click / Shift+Enter: paste",
                 on_clicked=lambda *_, id=item_id: self.paste_item(id),
             )
 
@@ -345,10 +382,28 @@ class ClipHistory(Box):
         
 
         button.connect("key-press-event", lambda widget, event, id=item_id: self.on_item_key_press(widget, event, id))
+        button.connect(
+            "button-press-event",
+            lambda widget, event, id=item_id: self.on_item_button_press(
+                widget, event, id
+            ),
+        )
+        button.connect(
+            "enter-notify-event",
+            lambda widget, event, id=item_id: self.on_item_pointer_enter(
+                widget, event, id
+            ),
+        )
+        button.connect("leave-notify-event", self.on_item_pointer_leave)
         
 
         button.set_can_focus(True)
-        button.add_events(Gdk.EventMask.KEY_PRESS_MASK)
+        button.add_events(
+            Gdk.EventMask.KEY_PRESS_MASK
+            | Gdk.EventMask.BUTTON_PRESS_MASK
+            | Gdk.EventMask.ENTER_NOTIFY_MASK
+            | Gdk.EventMask.LEAVE_NOTIFY_MASK
+        )
             
         return button
 
@@ -448,7 +503,7 @@ class ClipHistory(Box):
                     ),
                 ],
             ),
-            tooltip_text=display_text,
+            tooltip_text=f"{display_text}\nShift+click / Shift+Enter: paste",
             on_clicked=lambda *_: self.paste_item(item_id),
         )
 
@@ -464,8 +519,8 @@ class ClipHistory(Box):
             "binary" in content.lower() and any(ext in content.lower() for ext in ["jpg", "jpeg", "png", "bmp", "gif"])
         )
 
-    def paste_item(self, item_id):
-        """Copy the selected item to the clipboard and close (GLib.idle_add)"""
+    def paste_item(self, item_id, paste_into_window: bool = False):
+        """Copy selected item to clipboard; optionally Ctrl+V into last active window."""
         def paste():
             try:
                 result = subprocess.run(
@@ -478,11 +533,106 @@ class ClipHistory(Box):
                     input=result.stdout,
                     check=True
                 )
-                GLib.idle_add(self.close)
+                if paste_into_window:
+                    self._paste_into_last_window()
+                else:
+                    GLib.idle_add(self.close)
             except subprocess.CalledProcessError as e:
                 print(f"Error pasting clipboard item: {e}", file=sys.stderr)
             return False
         GLib.idle_add(paste)
+
+    def _paste_into_last_window(self):
+        """Close the panel, return focus, then send Ctrl+V to the last window."""
+        self.close()
+
+        terminal_target = self._paste_target_class in TERMINAL_CLASSES
+        if terminal_target:
+            wtype_command = [
+                "wtype", "-M", "ctrl", "-M", "shift", "-k", "v",
+                "-m", "shift", "-m", "ctrl",
+            ]
+            ydotool_command = [
+                "ydotool", "key", "29:1", "42:1", "47:1",
+                "47:0", "42:0", "29:0",
+            ]
+        else:
+            wtype_command = ["wtype", "-M", "ctrl", "-k", "v", "-m", "ctrl"]
+            ydotool_command = [
+                "ydotool", "key", "29:1", "47:1", "47:0", "29:0"
+            ]
+        self._last_paste_debug = {
+            "state": "scheduled",
+            "terminal": terminal_target,
+        }
+
+        def _do_paste():
+            ydotool_environment = os.environ.copy()
+            ydotool_environment.setdefault(
+                "YDOTOOL_SOCKET", "/tmp/.ydotool_socket"
+            )
+            try:
+                result = subprocess.run(
+                    ydotool_command,
+                    capture_output=True,
+                    timeout=2,
+                    env=ydotool_environment,
+                )
+                self._last_paste_debug = {
+                    "state": "ydotool-finished",
+                    "terminal": terminal_target,
+                    "returncode": result.returncode,
+                    "stderr": result.stderr.decode(errors="replace").strip(),
+                    "socket": ydotool_environment["YDOTOOL_SOCKET"],
+                }
+            except (FileNotFoundError, subprocess.TimeoutExpired):
+                result = None
+            except Exception as error:
+                print(
+                    f"[cliphist] ydotool paste failed: {error}", file=sys.stderr
+                )
+                result = None
+
+            if result is None or result.returncode != 0:
+                try:
+                    result = subprocess.run(
+                        wtype_command,
+                        capture_output=True,
+                        timeout=2,
+                    )
+                    if result.returncode != 0:
+                        print(
+                            f"[cliphist] wtype paste failed: "
+                            f"{result.stderr.decode(errors='replace').strip()}",
+                            file=sys.stderr,
+                        )
+                except Exception as error:
+                    print(
+                        f"[cliphist] wtype paste failed: {error}",
+                        file=sys.stderr,
+                    )
+            return False
+
+        # Closing the notch releases its exclusive layer-shell keyboard focus.
+        # Give the compositor a moment to focus the previously active client.
+        def _focus_target():
+            if self._paste_target_address:
+                subprocess.run(
+                    [
+                        "hyprctl",
+                        "dispatch",
+                        "focuswindow",
+                        f"address:{self._paste_target_address}",
+                    ],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=2,
+                    check=False,
+                )
+            GLib.timeout_add(80, _do_paste)
+            return False
+
+        GLib.timeout_add(500, _focus_target)
 
     def delete_item(self, item_id):
         """Delete the selected clipboard item (GLib.idle_add)"""
@@ -527,7 +677,12 @@ class ClipHistory(Box):
             self.move_selection(-1)
             return True
         elif event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
-            self.use_selected_item()
+            paste_into_window = bool(event.state & Gdk.ModifierType.SHIFT_MASK)
+            hovered_item_id = self._get_hovered_item_id()
+            if paste_into_window and hovered_item_id is not None:
+                self.paste_item(hovered_item_id, paste_into_window=True)
+            else:
+                self.use_selected_item(paste_into_window=paste_into_window)
             return True
         elif event.keyval == Gdk.KEY_Delete:
             self.delete_selected_item()
@@ -536,6 +691,41 @@ class ClipHistory(Box):
             self.close()
             return True
         return False
+
+    def _get_hovered_item_id(self):
+        """Resolve the history row currently under the pointer.
+
+        GtkButton does not consistently emit enter-notify-event when its child
+        widgets own the pointer crossing. Prefer PRELIGHT when available, then
+        compare the Wayland-surface pointer coordinates with each row directly.
+        """
+        buttons = self.viewport.get_children()
+        for index, button in enumerate(buttons):
+            if button.get_state_flags() & Gtk.StateFlags.PRELIGHT:
+                return self._select_pointer_item(index)
+
+        try:
+            pointer = self.get_display().get_default_seat().get_pointer()
+            _screen, pointer_x, pointer_y = pointer.get_position()
+            for index, button in enumerate(buttons):
+                coordinates = button.translate_coordinates(self.notch, 0, 0)
+                row_x, row_y = coordinates[-2:]
+                if (
+                    row_x <= pointer_x < row_x + button.get_allocated_width()
+                    and row_y <= pointer_y < row_y + button.get_allocated_height()
+                ):
+                    return self._select_pointer_item(index)
+        except (AttributeError, TypeError, ValueError):
+            pass
+        return self._hovered_item_id
+
+    def _select_pointer_item(self, index):
+        if index >= len(self._displayed_items):
+            return None
+        item_id = self._displayed_items[index].split("\t", 1)[0]
+        self._hovered_item_id = item_id
+        self.update_selection(index)
+        return item_id
 
     def update_selection(self, new_index):
         """Update the selected item in the viewport"""
@@ -603,23 +793,21 @@ class ClipHistory(Box):
             return False
         GLib.idle_add(scroll)
 
-    def use_selected_item(self):
+    def use_selected_item(self, paste_into_window: bool = False):
         """Use (paste) the selected clipboard item"""
         children = self.viewport.get_children()
         if not children or self.selected_index == -1 or self.selected_index >= len(self._displayed_items):
             return
-            
 
         item_line = self._displayed_items[self.selected_index]
         item_id = item_line.split('\t', 1)[0]
-        self.paste_item(item_id)
+        self.paste_item(item_id, paste_into_window=paste_into_window)
 
     def delete_selected_item(self):
         """Delete the selected clipboard item"""
         children = self.viewport.get_children()
         if not children or self.selected_index == -1:
             return
-            
 
         if self.selected_index >= len(self._displayed_items):
             return
@@ -630,9 +818,36 @@ class ClipHistory(Box):
     def on_item_key_press(self, widget, event, item_id):
         """Handle key press events on clipboard items"""
         if event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
-
-            self.paste_item(item_id)
+            self.paste_item(
+                item_id,
+                paste_into_window=bool(event.state & Gdk.ModifierType.SHIFT_MASK),
+            )
             return True
+        return False
+
+    def on_item_button_press(self, _widget, event, item_id):
+        """Paste a clicked item immediately when Shift is held."""
+        if (
+            event.button == 1
+            and bool(event.state & Gdk.ModifierType.SHIFT_MASK)
+        ):
+            self.paste_item(item_id, paste_into_window=True)
+            return True
+        return False
+
+    def on_item_pointer_enter(self, _widget, _event, item_id):
+        """Select and remember the item under the pointer for Shift+Enter."""
+        self._hovered_item_id = item_id
+        for index, item_line in enumerate(self._displayed_items):
+            if item_line.split("\t", 1)[0] == item_id:
+                self.update_selection(index)
+                break
+        return False
+
+    def on_item_pointer_leave(self, _widget, event):
+        """Forget the hovered item once the pointer leaves its button."""
+        if event.detail != Gdk.NotifyType.INFERIOR:
+            self._hovered_item_id = None
         return False
 
     def __del__(self):

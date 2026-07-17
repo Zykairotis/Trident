@@ -24,9 +24,19 @@
   box-shadow: none;
 }
 
+/* ArchFlow paints its compact circle and oval separately. */
+.glass-enabled #notch-content.active-window-style-archflow,
+.glass-enabled #notch-content.active-window-style-archflow-v2 {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+}
+
 /* Expanded pages own one larger, lighter shell. */
 .glass-enabled #notch-content.open,
-.glass-enabled #notch-content.open.panel {
+.glass-enabled #notch-content.open.panel,
+.glass-enabled #notch-content.active-window-style-archflow.open,
+.glass-enabled #notch-content.active-window-style-archflow-v2.open {
   background-color: var(--glass-shell-bg);
   background-image: none;
   border: 1px solid alpha(var(--foreground), 0.13);
@@ -42,6 +52,46 @@
 .glass-enabled .glass-control {
   background-color: var(--glass-control-bg);
   border: 1px solid alpha(var(--foreground), 0.08);
+  box-shadow: none;
+}
+
+/* Notifications are their own layer surface, so they need the same material
+ * hierarchy as the notch rather than the legacy opaque shadow panel. */
+.glass-enabled #notification-popup,
+.glass-enabled #notification-popup-box,
+.glass-enabled #notification-container-main,
+.glass-enabled #notification-box-internal-container,
+.glass-enabled #notification-stack,
+.glass-enabled #notification-box,
+.glass-enabled #notification-content,
+.glass-enabled #notification-text {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.glass-enabled #notification-stack-box {
+  background-color: var(--glass-shell-bg);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.15);
+  box-shadow: none;
+}
+
+.glass-enabled #notification-box-hist,
+.glass-enabled #notification-history-header,
+.glass-enabled #notif-date-sep {
+  background-color: var(--glass-card-bg);
+  border-color: alpha(var(--foreground), 0.10);
+  box-shadow: none;
+}
+
+.glass-enabled #nav-button,
+.glass-enabled #notif-close-button,
+.glass-enabled #action-button,
+.glass-enabled #nhh-button {
+  background-color: var(--glass-control-bg);
+  border-color: alpha(var(--foreground), 0.10);
   box-shadow: none;
 }
 

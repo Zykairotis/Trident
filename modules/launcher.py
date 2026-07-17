@@ -163,11 +163,6 @@ class AppLauncher(Box):
             children=[
                 self.header_box,
                 self.scrolled_window,
-                Label(
-                    name="launcher-hint",
-                    markup="<b>↑↓</b> select   <b>↵</b> open   <b>⇧↵</b> pin   <b>esc</b> close",
-                    h_align="center",
-                ),
             ],
         )
 

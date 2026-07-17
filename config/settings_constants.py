@@ -75,6 +75,7 @@ DEFAULTS = {
     "bar_theme": "Pills",
     "dock_theme": "Pills",
     "panel_theme": "Notch",  # Default panel theme
+    "active_window_style": "Capsule",
     PANEL_POSITION_KEY: PANEL_POSITION_DEFAULT,  # Default panel position
     NOTIF_POS_KEY: NOTIF_POS_DEFAULT,  # Nueva entrada para la posición de notificaciones
     "bar_button_apps_visible": True,

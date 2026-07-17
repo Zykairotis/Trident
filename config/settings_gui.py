@@ -32,6 +32,25 @@ from .data import (
 from .settings_utils import backup_and_replace, bind_vars, start_config
 
 
+ACTIVE_WINDOW_STYLE_OPTIONS = (
+    ("Capsule", "Classic Capsule", "The original seamless compact notch."),
+    ("Workspace", "Workspace", "Matches the rounded workspace selection."),
+    ("Orbit", "Orbit", "A highlighted circular icon inside a fine ring."),
+    ("Frame", "Frame", "A squared-off pane with a precise accent rail."),
+    ("Arc", "Arc", "An asymmetric curve with a softened icon dock."),
+    (
+        "ArchFlow",
+        "ArchFlow V1",
+        "A separated circle and oval for app, user, and media states.",
+    ),
+    (
+        "ArchFlow V2",
+        "ArchFlow V2",
+        "An overlaid circle flowing into the oval, inspired by the media state.",
+    ),
+)
+
+
 class HyprConfGUI(Window):
     def __init__(self, show_lock_checkbox: bool, show_idle_checkbox: bool, **kwargs):
         super().__init__(
@@ -150,7 +169,6 @@ class HyprConfGUI(Window):
             ("Power Menu", "prefix_power", "suffix_power"),
             ("Reload CSS", "prefix_css", "suffix_css"),
             ("Random Wallpaper", "prefix_randwall", "suffix_randwall"),
-            ("Reload CSS", "prefix_css", "suffix_css"),
             ("Toggle Caffeine", "prefix_caffeine", "suffix_caffeine"),
             ("Open config", "prefix_config", "suffix_config"),
             ("Audio Mixer", "prefix_mixer", "suffix_mixer"),
@@ -550,6 +568,61 @@ class HyprConfGUI(Window):
         notification_pos_combo_container.add(self.notification_pos_combo)
         layout_grid.attach(notification_pos_combo_container, 1, 8, 3, 1)
 
+        active_window_style_label = Label(
+            label="Center Active-Window Style",
+            h_align="start",
+            v_align="start",
+            tooltip_text=(
+                "Choose the shape of the compact center Trident window title. "
+                "Visual previews apply after Apply & Reload."
+            ),
+        )
+        layout_grid.attach(active_window_style_label, 0, 9, 1, 1)
+        self.active_window_style = bind_vars.get("active_window_style", "Capsule")
+        self.active_window_style_buttons = {}
+        active_window_style_picker = Gtk.FlowBox(
+            selection_mode=Gtk.SelectionMode.NONE,
+            max_children_per_line=3,
+            min_children_per_line=3,
+            column_spacing=6,
+            row_spacing=6,
+        )
+        active_window_style_picker.set_halign(Gtk.Align.START)
+        for style, label, description in ACTIVE_WINDOW_STYLE_OPTIONS:
+            preview_button = Gtk.Button()
+            preview_button.set_relief(Gtk.ReliefStyle.NONE)
+            preview_button.set_tooltip_text(f"{label}: {description}")
+            preview_button.get_style_context().add_class(
+                "active-window-style-choice"
+            )
+
+            preview = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            preview_path = (
+                Path(__file__).resolve().parent.parent
+                / "assets"
+                / "active-window-styles"
+                / f"{style.casefold().replace(' ', '-')}.svg"
+            )
+            preview_image = Gtk.Image.new_from_pixbuf(
+                GdkPixbuf.Pixbuf.new_from_file_at_scale(
+                    str(preview_path), 112, 34, True
+                )
+            )
+            preview.add(preview_image)
+            preview.add(Gtk.Label(label=label))
+            preview_button.add(preview)
+            preview_button.connect(
+                "clicked",
+                lambda _button, selected_style=style: self._select_active_window_style(
+                    selected_style
+                ),
+            )
+            active_window_style_picker.add(preview_button)
+            self.active_window_style_buttons[style] = preview_button
+
+        self._select_active_window_style(self.active_window_style)
+        layout_grid.attach(active_window_style_picker, 1, 9, 3, 1)
+
         separator2 = Box(
             style="min-height: 1px; background-color: alpha(@fg_color, 0.2); margin: 5px 0px;",
             h_expand=True,
@@ -629,6 +702,17 @@ class HyprConfGUI(Window):
 
         self._update_panel_position_sensitivity()
         return scrolled_window
+
+    def _select_active_window_style(self, style):
+        """Select a compact-notch style and update its visual preview state."""
+        valid_styles = {option[0] for option in ACTIVE_WINDOW_STYLE_OPTIONS}
+        self.active_window_style = style if style in valid_styles else "Capsule"
+        for option_style, button in self.active_window_style_buttons.items():
+            context = button.get_style_context()
+            if option_style == self.active_window_style:
+                context.add_class("selected")
+            else:
+                context.remove_class("selected")
 
     def _on_panel_theme_changed_for_position_sensitivity(self, combo):
         self._update_panel_position_sensitivity()
@@ -1222,6 +1306,9 @@ class HyprConfGUI(Window):
         current_bind_vars_snapshot["panel_theme"] = (
             self.panel_theme_combo.get_active_text()
         )
+        current_bind_vars_snapshot["active_window_style"] = (
+            self.active_window_style
+        )
         current_bind_vars_snapshot[PANEL_POSITION_KEY] = (
             self.panel_position_combo.get_active_text()
         )
@@ -1355,20 +1442,13 @@ class HyprConfGUI(Window):
             )
             hypr_path = os.path.expanduser("~/.config/hypr/hyprland.conf")
             try:
-                from .settings_constants import SOURCE_STRING
-
-                needs_append = True
-                if os.path.exists(hypr_path):
-                    with open(hypr_path, "r") as f:
-                        if SOURCE_STRING.strip() in f.read():
-                            needs_append = False
-                else:
-                    os.makedirs(os.path.dirname(hypr_path), exist_ok=True)
-
-                if needs_append:
-                    with open(hypr_path, "a") as f:
-                        f.write("\n" + SOURCE_STRING)
-                    print(f"Appended source string to {hypr_path}")
+                duplicates_removed = settings_utils.ensure_single_trident_source(
+                    hypr_path
+                )
+                print(
+                    f"Ensured one Trident source in {hypr_path}; "
+                    f"removed {duplicates_removed} duplicate(s)."
+                )
             except Exception as e:
                 print(f"Error updating {hypr_path}: {e}")
             print(
@@ -1384,7 +1464,12 @@ class HyprConfGUI(Window):
             )
             main_py = os.path.expanduser(f"~/.config/{APP_NAME}/main.py")
             kill_cmd = f"killall {APP_NAME}"
-            start_cmd = ["uwsm", "app", "--", "python", main_py]
+            trident_python = os.path.expanduser("~/.venv/bin/python")
+            if not os.path.exists(trident_python):
+                trident_python = os.path.join(
+                    os.path.expanduser(f"~/.config/{APP_NAME}"), ".venv/bin/python"
+                )
+            start_cmd = ["uwsm", "app", "--", trident_python, main_py]
             try:
                 kill_proc = subprocess.Popen(
                     kill_cmd,
@@ -1526,6 +1611,10 @@ class HyprConfGUI(Window):
                 )
             except ValueError:
                 self.panel_theme_combo.set_active(0)
+
+            self._select_active_window_style(
+                DEFAULTS.get("active_window_style", "Capsule")
+            )
 
             default_panel_position_val = DEFAULTS.get(
                 PANEL_POSITION_KEY, PANEL_POSITION_DEFAULT

@@ -43,6 +43,7 @@ PANEL_THEME = "Notch"
 DATETIME_12H_FORMAT = False  # Default value if config file doesn't exist
 DEBUG_UI = False
 GLASS_ENABLED = True
+ACTIVE_WINDOW_STYLE = "Capsule"
 
 
 def load_config():
@@ -88,6 +89,7 @@ if os.path.exists(CONFIG_FILE):
         else config.get("misc_debug_ui", False)
     )
     GLASS_ENABLED = config.get("glass_enabled", True)
+    ACTIVE_WINDOW_STYLE = config.get("active_window_style", "Capsule")
     BAR_HIDE_SPECIAL_WORKSPACE = config.get("bar_hide_special_workspace", True)
     PANEL_POSITION = config.get(PANEL_POSITION_KEY, PANEL_POSITION_DEFAULT)
     NOTIF_POS = config.get(NOTIF_POS_KEY, NOTIF_POS_DEFAULT)
@@ -159,6 +161,7 @@ else:
         "on",
     }
     GLASS_ENABLED = True
+    ACTIVE_WINDOW_STYLE = "Capsule"
     PANEL_POSITION = PANEL_POSITION_DEFAULT
     DESKTOP_WIDGETS = True
     NOTIF_POS = NOTIF_POS_DEFAULT

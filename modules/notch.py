@@ -1,12 +1,13 @@
 import json
 
 from fabric.hyprland.widgets import get_hyprland_connection
-from fabric.utils.helpers import get_desktop_applications
+from fabric.utils.helpers import get_desktop_applications, get_relative_path
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.centerbox import CenterBox
 from fabric.widgets.image import Image
 from fabric.widgets.label import Label
+from fabric.widgets.overlay import Overlay
 from fabric.widgets.revealer import Revealer
 from fabric.widgets.stack import Stack
 from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango
@@ -152,6 +153,7 @@ class Notch(Window):
         self._active_title = ""
         self._pending_active_title = ""
         self._active_title_timeout = None
+        self._active_window_reconcile_timeout = None
         self._visualizer_resume_timeout = None
 
         self.icon_resolver = IconResolver()
@@ -198,13 +200,54 @@ class Notch(Window):
             h_align="fill",
         )
 
-        self.active_window_box = CenterBox(
-            name="active-window-box",
-            h_expand=True,
-            h_align="fill",
-            start_children=self.window_icon,
-            center_children=self.active_window,
-            end_children=None,
+        active_window_style = data.ACTIVE_WINDOW_STYLE.casefold().replace(" ", "-")
+        is_archflow = active_window_style in ("archflow", "archflow-v2")
+        is_archflow_v2 = active_window_style == "archflow-v2"
+        self._compact_uses_app_name = is_archflow
+        active_window_start = self.window_icon
+        active_window_end = None
+        if is_archflow:
+            # A Gtk.Box packs a non-expanding child at its leading edge even
+            # when the child requests centered alignment. Let the image own
+            # the pill width so its artwork is centered inside the circle.
+            self.window_icon.set_hexpand(True)
+            active_window_start = Box(
+                name="active-window-icon-pill",
+                h_align="start" if is_archflow_v2 else "center",
+                v_align="center",
+                children=[self.window_icon],
+            )
+
+        if is_archflow_v2:
+            self.active_window_box = Overlay(
+                name="active-window-box",
+                child=self.active_window,
+                overlays=active_window_start,
+                h_expand=True,
+                h_align="fill",
+                v_align="center",
+            )
+        elif active_window_style == "archflow":
+            self.active_window_box = Box(
+                name="active-window-box",
+                orientation="h",
+                spacing=8,
+                h_expand=True,
+                h_align="fill",
+                v_align="center",
+                children=[active_window_start, self.active_window],
+            )
+        else:
+            self.active_window_box = CenterBox(
+                name="active-window-box",
+                h_expand=True,
+                h_align="fill",
+                start_children=active_window_start,
+                center_children=self.active_window,
+                end_children=active_window_end,
+            )
+        self.active_window_box.add_style_class(
+            f"active-window-style-{active_window_style}"
         )
 
         self.active_window_box.connect(
@@ -225,16 +268,73 @@ class Notch(Window):
         self.active_window_label = self.active_window.get_children()[0]
         self.active_window_label.set_hexpand(True)
         self.active_window_label.set_halign(Gtk.Align.FILL)
+        self.active_window_label.set_xalign(0.5)
+        self.active_window_label.set_justify(Gtk.Justification.CENTER)
         self.active_window_label.set_single_line_mode(True)
         self.active_window_label.set_ellipsize(Pango.EllipsizeMode.END)
         # A size request is only a minimum in GTK. Without a natural-width cap,
         # long browser titles can stretch the entire compact notch.
         self.active_window_label.set_max_width_chars(ACTIVE_TITLE_MAX_CHARS)
 
-        self.player_small = PlayerSmall()
+        self.player_small = PlayerSmall(separated=active_window_style == "archflow")
         self.user_label = Label(
             name="compact-user", label=f"{data.USERNAME}@{data.HOSTNAME}"
         )
+        self.user_label.set_hexpand(True)
+        self.user_label.set_halign(Gtk.Align.FILL)
+        self.user_label.set_xalign(0.5)
+        self.user_label.set_justify(Gtk.Justification.CENTER)
+        self.user_compact = self.user_label
+        if is_archflow:
+            self.player_small.add_style_class(
+                f"active-window-style-{active_window_style}"
+            )
+            # Match the workspace group's 276x36 footprint across all three
+            # compact states. The 190px spectrum leaves room for the 36px
+            # icon pill, 8px gap, and media control inside the oval.
+            self.player_small.cavalcade_box.set_size_request(190, 34)
+            self.user_mark = Image(
+                name="compact-user-mark",
+                image_file=get_relative_path(
+                    "../assets/active-window-styles/arch-hand.png"
+                ),
+                size=(28, 28),
+                h_expand=True,
+                h_align="center",
+                v_align="center",
+            )
+            self.user_mark_pill = Box(
+                name="compact-user-mark-pill",
+                h_align="start" if is_archflow_v2 else "center",
+                v_align="center",
+                children=[self.user_mark],
+            )
+            self.user_label_pill = Box(
+                name="compact-user-label-pill",
+                h_expand=True,
+                h_align="fill",
+                v_align="center",
+                children=[self.user_label],
+            )
+            if is_archflow_v2:
+                self.user_compact = Overlay(
+                    name="compact-user-box",
+                    child=self.user_label_pill,
+                    overlays=self.user_mark_pill,
+                    h_expand=True,
+                    h_align="fill",
+                    v_align="center",
+                )
+            else:
+                self.user_compact = Box(
+                    name="compact-user-box",
+                    orientation="h",
+                    spacing=8,
+                    h_expand=True,
+                    h_align="fill",
+                    v_align="center",
+                    children=[self.user_mark_pill, self.user_label_pill],
+                )
 
         self.player_small.mpris_manager.connect(
             "player-appeared",
@@ -251,7 +351,7 @@ class Notch(Window):
             transition_type="slide-up-down",
             transition_duration=100,
             children=[
-                self.user_label,
+                self.user_compact,
                 self.active_window_box,
                 self.player_small,
             ],
@@ -301,6 +401,9 @@ class Notch(Window):
             ],
         )
         self.stack.add_style_class("glass-shell")
+        self.stack.add_style_class(
+            f"active-window-style-{active_window_style}"
+        )
         for page, style_class in (
             (self.launcher, "glass-launcher"),
             (self.dashboard, "glass-dashboard"),
@@ -322,14 +425,20 @@ class Notch(Window):
         if is_panel_vertical or (
             data.PANEL_POSITION in ["Start", "End"] and data.PANEL_THEME == "Panel"
         ):
-            self.compact.set_size_request(260, 40)
+            self.compact.set_size_request(
+                276 if is_archflow else 260,
+                36 if is_archflow else 40,
+            )
             self.launcher.set_size_request(360, 635)
             self.tmux.set_size_request(320, 635)
             self.cliphist.set_size_request(320, 635)
             self.dashboard.set_size_request(410, 900)
 
         else:
-            self.compact.set_size_request(260, 40)
+            self.compact.set_size_request(
+                276 if is_archflow else 260,
+                36 if is_archflow else 40,
+            )
             self.launcher.set_size_request(500, 380)
             self.tmux.set_size_request(480, 244)
             self.cliphist.set_size_request(480, 244)
@@ -543,6 +652,7 @@ class Notch(Window):
         self._is_notch_open = False
         self.stack.set_visible_child(self.compact)
         GLib.idle_add(self._flush_active_title)
+        self._schedule_active_window_reconcile()
         if self._visualizer_resume_timeout is not None:
             GLib.source_remove(self._visualizer_resume_timeout)
         self._visualizer_resume_timeout = GLib.timeout_add(
@@ -828,11 +938,42 @@ class Notch(Window):
 
     def _on_active_window_event(self, _connection, event):
         if not event.data:
+            self._schedule_active_window_reconcile()
             return
-        window_class = event.data[0]
+        window_class = (event.data[0] or "").strip()
+        if not window_class or window_class.casefold() == "unknown":
+            # Releasing an exclusive layer-shell keyboard grab emits a brief
+            # empty activewindow event even though the original client remains
+            # focused. Keep the last valid compact state until Hyprland settles.
+            self._schedule_active_window_reconcile()
+            return
         window_title = event.data[1] if len(event.data) > 1 else window_class
         class_changed = self.on_active_window_changed(window_class)
-        self._queue_active_title(window_title, immediate=class_changed)
+        display_text = self._active_window_display_text(window_class, window_title)
+        self._queue_active_title(display_text, immediate=class_changed)
+
+    def _schedule_active_window_reconcile(self):
+        """Refresh the real client after transient layer-shell focus events."""
+        if self._active_window_reconcile_timeout is not None:
+            GLib.source_remove(self._active_window_reconcile_timeout)
+        self._active_window_reconcile_timeout = GLib.timeout_add(
+            80, self._reconcile_active_window
+        )
+
+    def _reconcile_active_window(self):
+        self._active_window_reconcile_timeout = None
+        self._initialize_active_window()
+        return False
+
+    def _active_window_display_text(self, window_class, window_title):
+        """Use the application name for ArchFlow and the title elsewhere."""
+        if not self._compact_uses_app_name:
+            return window_title
+        desktop_app = self.find_app(window_class) if window_class else None
+        if desktop_app:
+            return desktop_app.display_name or desktop_app.name or window_class
+        fallback = (window_class or "Desktop").rsplit(".", 1)[-1]
+        return fallback.replace("-", " ").replace("_", " ").title()
 
     def _clean_active_title(self, title):
         title = (title or "").strip()
@@ -892,7 +1033,10 @@ class Notch(Window):
             ) or active_window_data.get("class", "")
             window_title = active_window_data.get("title", window_class)
             self.on_active_window_changed(window_class, reveal=False)
-            self._queue_active_title(window_title, immediate=True)
+            self._queue_active_title(
+                self._active_window_display_text(window_class, window_title),
+                immediate=True,
+            )
         except Exception as e:
             print(f"Error initializing active window: {e}")
         return False

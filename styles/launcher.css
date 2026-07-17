@@ -233,16 +233,6 @@
   color: var(--primary);
 }
 
-#launcher-hint {
-  color: alpha(var(--outline), 0.72);
-  font-size: 9px;
-  padding: 0 2px;
-}
-
-#launcher-hint b {
-  color: var(--foreground);
-}
-
 #launcher-empty-state {
   padding: 30px 14px;
 }

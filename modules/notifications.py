@@ -1457,6 +1457,7 @@ class NotificationPopup(Window):
 
         super().__init__(
             name="notification-popup",
+            title="trident-notification",
             anchor=f"{x_pos} {y_pos}",
             layer="top",
             keyboard_mode="none",
@@ -1464,6 +1465,8 @@ class NotificationPopup(Window):
             visible=True,
             all_visible=True,
         )
+        if data.GLASS_ENABLED:
+            self.add_style_class("glass-enabled")
 
         self.widgets = kwargs.get("widgets", None)
 

@@ -597,7 +597,7 @@ class Player(Box):
 
 
 class PlayerSmall(CenterBox):
-    def __init__(self):
+    def __init__(self, separated=False):
         super().__init__(
             name="player-small", orientation="h", h_align="fill", v_align="center"
         )
@@ -658,17 +658,39 @@ class PlayerSmall(CenterBox):
         )
         self.center_stack.set_visible_child(self.cavalcade_box)
 
-        self.mpris_small = CenterBox(
-            name="compact-mpris",
-            orientation="h",
-            h_expand=True,
-            h_align="fill",
-            v_align="center",
-            v_expand=False,
-            start_children=self.mpris_icon,
-            center_children=self.center_stack,
-            end_children=self.mpris_button,
-        )
+        if separated:
+            self.mpris_content_pill = CenterBox(
+                name="compact-mpris-content",
+                orientation="h",
+                h_expand=True,
+                h_align="fill",
+                v_align="center",
+                v_expand=False,
+                center_children=self.center_stack,
+                end_children=self.mpris_button,
+            )
+            self.mpris_small = Box(
+                name="compact-mpris",
+                orientation="h",
+                spacing=8,
+                h_expand=True,
+                h_align="fill",
+                v_align="center",
+                children=[self.mpris_icon, self.mpris_content_pill],
+            )
+        else:
+            self.mpris_content_pill = None
+            self.mpris_small = CenterBox(
+                name="compact-mpris",
+                orientation="h",
+                h_expand=True,
+                h_align="fill",
+                v_align="center",
+                v_expand=False,
+                start_children=self.mpris_icon,
+                center_children=self.center_stack,
+                end_children=self.mpris_button,
+            )
 
         self.add(self.mpris_small)
 
