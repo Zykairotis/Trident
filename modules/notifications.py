@@ -2,6 +2,8 @@ import json
 import locale
 import os
 import uuid
+import subprocess
+import threading
 from datetime import datetime, timedelta
 
 from fabric.notifications.service import Notification, NotificationAction, Notifications
@@ -35,13 +37,21 @@ def get_history_ignored_apps():
     config = data.load_config()
     return config.get("history_ignored_apps", ["Hyprshot"])
 
+def get_notification_pixbuf(notification):
+    """Broken file:// image hints are valid notification input, not fatal UI errors."""
+    try:
+        return notification.image_pixbuf
+    except (GLib.Error, OSError):
+        return None
+
 
 def cache_notification_pixbuf(notification_box):
     """
     Saves a scaled pixbuf (48x48) in the cache directory and returns the cache file path.
     """
     notification = notification_box.notification
-    if notification.image_pixbuf:
+    pixbuf = get_notification_pixbuf(notification)
+    if pixbuf:
         os.makedirs(PERSISTENT_DIR, exist_ok=True)
         cache_file = os.path.join(
             PERSISTENT_DIR, f"notification_{notification_box.uuid}.png"
@@ -50,7 +60,7 @@ def cache_notification_pixbuf(notification_box):
             f"Caching image for notification {notification.id} to: {cache_file}"
         )
         try:
-            scaled = notification.image_pixbuf.scale_simple(
+            scaled = pixbuf.scale_simple(
                 40, 40, GdkPixbuf.InterpType.BILINEAR
             )
             scaled.savev(cache_file, "png", [], [])
@@ -104,11 +114,12 @@ def load_scaled_pixbuf(notification_box, width, height):
                 f"Falling back to notification.image_pixbuf for notification {notification.id}"
             )
 
-    if notification.image_pixbuf:
+    pixbuf = get_notification_pixbuf(notification)
+    if pixbuf:
         logger.debug(
             f"Loading image directly from notification.image_pixbuf for notification {notification.id}"
         )
-        pixbuf = notification.image_pixbuf.scale_simple(
+        pixbuf = pixbuf.scale_simple(
             width, height, GdkPixbuf.InterpType.BILINEAR
         )
         return pixbuf
@@ -186,6 +197,7 @@ class NotificationBox(Box):
         )
         self.notification = notification
         self.uuid = str(uuid.uuid4())
+        self._destroyed = False
 
         if timeout_ms == 0:
             self.timeout_ms = 0
@@ -199,7 +211,7 @@ class NotificationBox(Box):
         if self.timeout_ms > 0:
             self.start_timeout()
 
-        if self.notification.image_pixbuf:
+        if get_notification_pixbuf(self.notification):
             cache_path = cache_notification_pixbuf(self)
             if cache_path:
                 self.cached_image_path = cache_path
@@ -1218,7 +1230,7 @@ class NotificationContainer(Box):
             )
             notification = fabric_notif.get_notification_from_id(id)
             new_box = NotificationBox(notification)
-            if notification.image_pixbuf:
+            if get_notification_pixbuf(notification):
                 cache_notification_pixbuf(new_box)
             notification_history_instance.add_notification(new_box)
             return
@@ -1469,6 +1481,8 @@ class NotificationPopup(Window):
             self.add_style_class("glass-enabled")
 
         self.widgets = kwargs.get("widgets", None)
+        self.agent_deck = kwargs.get("agent_deck")
+        self.notch = kwargs.get("notch")
 
         self.notification_history = (
             self.widgets.notification_history if self.widgets else NotificationHistory()
@@ -1488,3 +1502,113 @@ class NotificationPopup(Window):
                 children=[self.notification_container, self.show_box],
             )
         )
+        if self.agent_deck:
+            self.agent_deck.connect(
+                "attention-required", self._on_agent_attention
+            )
+
+    def _on_agent_attention(self, _service, event):
+        """Route Agent Deck lifecycle events through Trident's notification server."""
+        session = event.session
+        event_label = {
+            "waiting_for_input": "Waiting for input",
+            "run_error": "Run error",
+            "run_stopped": "Stopped unexpectedly",
+        }.get(event.event_type, session.status.replace("_", " ").title())
+        if event.event_type == "waiting_for_input":
+            actions = [("next", "Next task"), ("attach", "Attach"), ("output", "Output")]
+            urgency = "normal"
+        else:
+            actions = [("output", "Output"), ("restart", "Restart"), ("attach", "Attach")]
+            urgency = "critical"
+
+        def worker():
+            command = [
+                "notify-send",
+                "--wait",
+                "--urgency",
+                urgency,
+                "--expire-time",
+                "12000" if urgency == "normal" else "0",
+                "--app-name",
+                "Agent Deck",
+                "--icon",
+                get_relative_path("../assets/icons/notification.png"),
+            ]
+            for action_id, label in actions:
+                command.extend(["--action", f"{action_id}={label}"])
+            command.extend(
+                [f"{session.title} · {event_label}", "Agent requires attention."]
+            )
+            try:
+                result = subprocess.run(
+                    command,
+                    capture_output=True,
+                    text=True,
+                    timeout=3600,
+                    check=False,
+                )
+                action = result.stdout.strip()
+            except (OSError, subprocess.SubprocessError):
+                return
+            GLib.idle_add(self._run_agent_notification_action, action, session)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _run_agent_notification_action(self, action, session):
+        if action == "attach":
+            self.agent_deck.attach(session.id)
+        elif action == "restart":
+            self.agent_deck.restart_session(session.id)
+        elif action == "next":
+            self._prompt_agent_task(session)
+        elif action == "output":
+            self._show_agent_output(session)
+        return False
+
+    def _prompt_agent_task(self, session):
+        dialog = Gtk.Dialog(title=f"Next task · {session.title}", modal=True)
+        dialog.set_default_size(620, -1)
+        dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
+        dialog.add_button("Send task", Gtk.ResponseType.OK)
+        entry = Gtk.Entry()
+        entry.set_placeholder_text(f"Assign next task to {session.title}")
+        entry.set_activates_default(True)
+        dialog.set_default_response(Gtk.ResponseType.OK)
+        content = dialog.get_content_area()
+        content.set_spacing(8)
+        content.set_border_width(12)
+        content.add(entry)
+        dialog.show_all()
+        response = dialog.run()
+        task = entry.get_text().strip()
+        dialog.destroy()
+        if response == Gtk.ResponseType.OK and task:
+            self.agent_deck.send_task(session.id, task)
+
+    def _show_agent_output(self, session):
+        dialog = Gtk.Dialog(title=f"Output · {session.title}", modal=True)
+        dialog.set_default_size(720, 440)
+        dialog.add_button("Close", Gtk.ResponseType.CLOSE)
+        text_view = Gtk.TextView()
+        text_view.set_editable(False)
+        text_view.set_cursor_visible(False)
+        text_view.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
+        text_view.get_buffer().set_text("Loading…")
+        scrolled = Gtk.ScrolledWindow()
+        scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scrolled.add(text_view)
+        content = dialog.get_content_area()
+        content.set_border_width(10)
+        content.add(scrolled)
+        dialog.show_all()
+
+        def loaded(success, output):
+            bounded = (output or "No output available.")[-12000:]
+            text_view.get_buffer().set_text(
+                bounded if success else f"Output failed: {bounded}"
+            )
+
+        self.agent_deck.output(session.id, loaded)
+        dialog.run()
+        dialog.destroy()

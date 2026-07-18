@@ -4,6 +4,30 @@ Local development log for Trident. Newest first. Format: date heading, short sum
 
 ---
 
+## 2026-07-18 — Agent Deck desktop control
+
+Agent Deck sessions now stay visible in the top bar, open into an anchored action dropdown, and share one live service with a dedicated dashboard page and lifecycle notifications.
+
+### Added
+
+- Persistent top-bar Agent Deck strip sourced directly from `agent-deck list --json`
+- Wheel navigation through Agent Deck sessions, with selected session preserved by ID
+- Tool-specific transparent SVG marks for Codex, Claude, Pi, OpenCode, Gemini, Cursor, and Hermes
+- Group status counters and four configurable counter layouts
+- Anchored session dropdown with Attach, recent output, refresh, and selected-session focus
+- Dedicated **Agents** dashboard page using the same session cards and live snapshot
+- One shared Agent Deck polling service with synthetic run tracking, transition signals, safe CLI actions, and persistent notification deduplication
+- Native Trident lifecycle popups for waiting, errors, and unexpected stops
+- Super+I settings for Agent Deck visibility, polling interval, and persistent horizontal, pills, attention-only, or vertical counters
+
+### Changed
+
+- Recent agent output loads only on demand and is bounded in the UI
+- Broken notification image paths now fall back safely instead of terminating Trident
+- Active-window and Agent Deck strips expose wheel navigation without opening the notch or dashboard
+
+---
+
 ## 2026-07-16 — Active-window styles, Shift-paste, theme sync
 
 Compact notch can pick a center title shape. Clipboard Shift-paste targets the window that was active when the panel opened. Matugen palette can push into Dolphin and Telegram.

@@ -21,6 +21,7 @@ from modules.dock import Dock
 from modules.metrics import Battery, MetricsSmall, NetworkApplet
 from modules.systemprofiles import Systemprofiles
 from modules.systemtray import SystemTray
+from modules.agent_session_bar import AgentSessionBar
 from modules.weather import Weather
 from widgets.wayland import WaylandWindow as Window
 
@@ -94,6 +95,7 @@ class Bar(Window):
         self.set_margin(self.margin_var)
 
         self.notch = kwargs.get("notch", None)
+        self.agent_deck = kwargs.get("agent_deck")
         self.component_visibility = data.BAR_COMPONENTS_VISIBILITY
 
         self.dock_instance = None
@@ -293,6 +295,12 @@ class Bar(Window):
             ],
         )
 
+        self.agent_session_lane = (
+            AgentSessionBar(self.agent_deck)
+            if self.agent_deck and not data.VERTICAL
+            else Box()
+        )
+
         self.h_start_children = [
             self.button_apps,
             self.ws_container,
@@ -301,6 +309,7 @@ class Bar(Window):
         ]
 
         self.h_end_children = [
+            self.agent_session_lane,
             self.boxed_revealer_right,
             self.battery,
             self.systray,
@@ -315,6 +324,7 @@ class Bar(Window):
             self.systray,
             self.control,
             self.sysprofiles,
+            self.agent_session_lane,
             self.network,
             self.button_tools,
         ]

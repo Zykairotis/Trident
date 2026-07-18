@@ -27,6 +27,7 @@ from modules.notch import Notch
 from modules.deskwidgets import Deskwidgets
 from modules.notifications import NotificationPopup
 from modules.updater import run_updater
+from services.agent_deck import AgentDeckService
 from utils.ui_debug import UiDebug
 
 
@@ -95,12 +96,17 @@ if __name__ == "__main__":
         GLib.timeout_add(3600000, run_updater)
 
     corners = Corners()
-    bar = Bar()
-    notch = Notch()
+    agent_deck = AgentDeckService() if config.get("agent_deck_enabled", True) else None
+    bar = Bar(agent_deck=agent_deck)
+    notch = Notch(agent_deck=agent_deck)
     dock = Dock()
     bar.notch = notch
     notch.bar = bar
-    notification = NotificationPopup(widgets=notch.dashboard.widgets)
+    notification = NotificationPopup(
+        widgets=notch.dashboard.widgets,
+        agent_deck=agent_deck,
+        notch=notch,
+    )
     widgets = Deskwidgets()
     # Set corners visibility based on config
 
@@ -111,14 +117,18 @@ if __name__ == "__main__":
     corners_visible = config.get("corners_visible", True)
     corners.set_visible(corners_visible)
 
-    app = Application(
-        f"{APP_NAME}", bar, notch, dock, notification, corners, widgets
-    )  # Make sure corners is added to the app
+    application_windows = [bar, notch, dock, notification, corners, widgets]
+    if agent_deck and hasattr(bar.agent_session_lane, "dropdown"):
+        application_windows.append(bar.agent_session_lane.dropdown)
+    app = Application(f"{APP_NAME}", *application_windows)
 
     ui_debug = UiDebug(enabled=DEBUG_UI).install(
-        app, [bar, notch, dock, notification, corners, widgets]
+        app, application_windows
     )
     notch.ui_debug = ui_debug
+
+    if agent_deck:
+        agent_deck.start()
 
     def set_css():
         app.set_stylesheet_from_file(

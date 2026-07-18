@@ -50,6 +50,13 @@ ACTIVE_WINDOW_STYLE_OPTIONS = (
     ),
 )
 
+AGENT_DECK_COUNTER_STYLE_OPTIONS = (
+    ("horizontal", "Horizontal numbers"),
+    ("pills", "Status pills"),
+    ("attention", "Attention only"),
+    ("vertical", "Vertical numbers"),
+)
+
 
 class HyprConfGUI(Window):
     def __init__(self, show_lock_checkbox: bool, show_idle_checkbox: bool, **kwargs):
@@ -622,6 +629,52 @@ class HyprConfGUI(Window):
 
         self._select_active_window_style(self.active_window_style)
         layout_grid.attach(active_window_style_picker, 1, 9, 3, 1)
+
+        agent_deck_label = Label(
+            label="Agent Deck Session Strip", h_align="start", v_align="center"
+        )
+        layout_grid.attach(agent_deck_label, 0, 10, 1, 1)
+        self.agent_deck_switch = Gtk.Switch(
+            active=bind_vars.get("agent_deck_enabled", True)
+        )
+        agent_deck_switch_box = Gtk.Box(
+            orientation=Gtk.Orientation.HORIZONTAL,
+            halign=Gtk.Align.START,
+            valign=Gtk.Align.CENTER,
+        )
+        agent_deck_switch_box.add(self.agent_deck_switch)
+        layout_grid.attach(agent_deck_switch_box, 1, 10, 1, 1)
+
+        poll_label = Label(
+            label="Agent Refresh (seconds)", h_align="start", v_align="center"
+        )
+        layout_grid.attach(poll_label, 2, 10, 1, 1)
+        self.agent_deck_poll_interval = Gtk.SpinButton.new_with_range(1, 30, 1)
+        self.agent_deck_poll_interval.set_value(
+            bind_vars.get("agent_deck_poll_interval", 3)
+        )
+        layout_grid.attach(self.agent_deck_poll_interval, 3, 10, 1, 1)
+
+        counter_style_label = Label(
+            label="Agent Counter Style",
+            h_align="start",
+            v_align="center",
+            tooltip_text=(
+                "Choose horizontal numbers, colored pills, one attention count, "
+                "or a compact vertical stack. Applies after Apply & Reload."
+            ),
+        )
+        layout_grid.attach(counter_style_label, 0, 11, 1, 1)
+        self.agent_deck_counter_style = Gtk.ComboBoxText()
+        for style_id, style_label in AGENT_DECK_COUNTER_STYLE_OPTIONS:
+            self.agent_deck_counter_style.append(style_id, style_label)
+        counter_style = bind_vars.get("agent_deck_counter_style", "horizontal")
+        if not self.agent_deck_counter_style.set_active_id(counter_style):
+            self.agent_deck_counter_style.set_active_id("horizontal")
+        self.agent_deck_counter_style.set_tooltip_text(
+            "Green is running, amber is waiting, and red is done or error."
+        )
+        layout_grid.attach(self.agent_deck_counter_style, 1, 11, 3, 1)
 
         separator2 = Box(
             style="min-height: 1px; background-color: alpha(@fg_color, 0.2); margin: 5px 0px;",
@@ -1309,6 +1362,15 @@ class HyprConfGUI(Window):
         current_bind_vars_snapshot["active_window_style"] = (
             self.active_window_style
         )
+        current_bind_vars_snapshot["agent_deck_enabled"] = (
+            self.agent_deck_switch.get_active()
+        )
+        current_bind_vars_snapshot["agent_deck_poll_interval"] = int(
+            self.agent_deck_poll_interval.get_value()
+        )
+        current_bind_vars_snapshot["agent_deck_counter_style"] = (
+            self.agent_deck_counter_style.get_active_id() or "horizontal"
+        )
         current_bind_vars_snapshot[PANEL_POSITION_KEY] = (
             self.panel_position_combo.get_active_text()
         )
@@ -1614,6 +1676,15 @@ class HyprConfGUI(Window):
 
             self._select_active_window_style(
                 DEFAULTS.get("active_window_style", "Capsule")
+            )
+            self.agent_deck_switch.set_active(
+                DEFAULTS.get("agent_deck_enabled", True)
+            )
+            self.agent_deck_poll_interval.set_value(
+                DEFAULTS.get("agent_deck_poll_interval", 3)
+            )
+            self.agent_deck_counter_style.set_active_id(
+                DEFAULTS.get("agent_deck_counter_style", "horizontal")
             )
 
             default_panel_position_val = DEFAULTS.get(

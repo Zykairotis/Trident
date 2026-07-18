@@ -291,6 +291,12 @@ layerrule {{
 {glass_properties}}}
 
 layerrule {{
+    name = trident-agent-dropdown-glass
+    match:namespace = ^trident-agent-dropdown$
+    no_anim = true
+{glass_properties}}}
+
+layerrule {{
     name = trident-fabric-no-animation
     match:namespace = ^fabric$
     no_anim = true

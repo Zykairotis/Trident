@@ -76,6 +76,9 @@ DEFAULTS = {
     "dock_theme": "Pills",
     "panel_theme": "Notch",  # Default panel theme
     "active_window_style": "Capsule",
+    "agent_deck_enabled": True,
+    "agent_deck_poll_interval": 3,
+    "agent_deck_counter_style": "horizontal",
     PANEL_POSITION_KEY: PANEL_POSITION_DEFAULT,  # Default panel position
     NOTIF_POS_KEY: NOTIF_POS_DEFAULT,  # Nueva entrada para la posición de notificaciones
     "bar_button_apps_visible": True,

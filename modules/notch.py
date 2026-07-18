@@ -145,6 +145,7 @@ class Notch(Window):
         self._launcher_transition_timeout = None
 
         self.bar = kwargs.get("bar", None)
+        self.agent_deck = kwargs.get("agent_deck")
         self.is_hovered = False
         self._prevent_occlusion = False
         self._occlusion_timer_id = None
@@ -160,7 +161,7 @@ class Notch(Window):
         self._all_apps = get_desktop_applications()
         self.app_identifiers = self._build_app_identifiers_map()
 
-        self.dashboard = Dashboard(notch=self)
+        self.dashboard = Dashboard(notch=self, agent_deck=self.agent_deck)
         self.nhistory = self.dashboard.widgets.notification_history
 
         self.applet_stack = self.dashboard.widgets.applet_stack
@@ -715,6 +716,7 @@ class Notch(Window):
                 return
 
         dashboard_sections_map = {
+            "agents": self.dashboard.agents,
             "pins": self.dashboard.pins,
             "kanban": self.dashboard.kanban,
             "wallpapers": self.dashboard.wallpapers,
