@@ -21,3 +21,4 @@ docs
 logs/
 todoist_token
 *.code-workspace
+.least/cache/
