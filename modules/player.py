@@ -63,6 +63,8 @@ class PlayerBox(Box):
         )
         self.mpris_player = mpris_player
         self._progress_timer_id = None
+        self._artwork_generation = 0
+        self._artwork_url = None
 
         image_file = f"{data.HOME_DIR}/.current.wall"
         if not WALL_EXIST:
@@ -264,9 +266,14 @@ class PlayerBox(Box):
                 local_arturl = urllib.parse.unquote(parsed.path)
                 self._set_cover_image(local_arturl)
             elif parsed.scheme in ("http", "https"):
-                GLib.Thread.new(
-                    "download-artwork", self._download_and_set_artwork, mp.arturl
-                )
+                if mp.arturl != self._artwork_url:
+                    self._artwork_url = mp.arturl
+                    self._artwork_generation += 1
+                    GLib.Thread.new(
+                        "download-artwork",
+                        self._download_and_set_artwork,
+                        (mp.arturl, self._artwork_generation),
+                    )
             else:
                 self._set_cover_image(mp.arturl)
         else:
@@ -350,26 +357,37 @@ class PlayerBox(Box):
             monitor.connect("changed", self.on_wallpaper_changed)
             self._wallpaper_monitor = monitor
 
-    def _download_and_set_artwork(self, arturl):
+    def _download_and_set_artwork(self, request):
         """
         Download the artwork from the given URL asynchronously and update the cover image
         using GLib.idle_add to ensure UI updates occur on the main thread.
         """
+        arturl, generation = request
         try:
             parsed = urllib.parse.urlparse(arturl)
             suffix = os.path.splitext(parsed.path)[1] or ".png"
-            with urllib.request.urlopen(arturl) as response:
-                data = response.read()
+            with urllib.request.urlopen(arturl, timeout=10) as response:
+                image_data = response.read()
             temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
-            temp_file.write(data)
+            temp_file.write(image_data)
             temp_file.close()
             local_arturl = temp_file.name
         except Exception:
             local_arturl = f"{data.HOME_DIR}/.current.wall"
             if not WALL_EXIST:
                 local_arturl = get_relative_path("../assets/icons/player.png")
-        GLib.idle_add(self._set_cover_image, local_arturl)
+        GLib.idle_add(self._apply_downloaded_artwork, generation, local_arturl)
         return None
+
+    def _apply_downloaded_artwork(self, generation, local_arturl):
+        if generation == self._artwork_generation:
+            self._set_cover_image(local_arturl)
+        elif local_arturl.startswith(tempfile.gettempdir()):
+            try:
+                os.unlink(local_arturl)
+            except OSError:
+                pass
+        return False
 
     def update_play_pause_icon(self):
         if self.mpris_player.playback_status == "playing":

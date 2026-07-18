@@ -1186,7 +1186,7 @@ class NotificationContainer(Box):
         super().__init__(name="notification-container-main", orientation="v", spacing=4)
         self.notification_history = notification_history_instance
 
-        self._server = Notifications()
+        self._server = Notifications(on_notification_added=self.on_new_notification)
         self._seen_notification_ids = set()
         self._pending_removal = False
         self._is_destroying = False
@@ -1263,7 +1263,6 @@ class NotificationContainer(Box):
         self.current_index = 0
         self.update_navigation_buttons()
         self._destroyed_notifications = set()
-        self._notification_poll_id = GLib.timeout_add(100, self._poll_notifications)
 
     def on_new_notification(self, fabric_notif, id):
         if id in self._seen_notification_ids:
@@ -1344,14 +1343,6 @@ class NotificationContainer(Box):
         self.main_revealer.show_all()
         self.main_revealer.set_reveal_child(True)
         self.update_navigation_buttons()
-
-    def _poll_notifications(self):
-        try:
-            for notification_id in list(self._server.notifications):
-                self.on_new_notification(self._server, notification_id)
-        except Exception:
-            logger.exception("Failed to poll notifications")
-        return True
 
     def show_previous(self, *args):
         if self.current_index > 0:

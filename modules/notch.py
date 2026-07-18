@@ -194,6 +194,7 @@ class Notch(Window):
         )
 
         self._hyprland_connection = get_hyprland_connection()
+        self._occlusion_refresh_id = None
         self.active_window = Button(
             name="hyprland-window",
             label="Desktop",
@@ -261,6 +262,19 @@ class Notch(Window):
         self._hyprland_connection.connect(
             "event::activewindow", self._on_active_window_event
         )
+        for event_name in (
+            "workspacev2",
+            "openwindow",
+            "closewindow",
+            "movewindowv2",
+            "fullscreen",
+            "monitoraddedv2",
+            "monitorremoved",
+            "focusedmonv2",
+        ):
+            self._hyprland_connection.connect(
+                f"event::{event_name}", self._queue_occlusion_refresh
+            )
         if not self._hyprland_connection.ready:
             self._hyprland_connection.connect(
                 "event::ready", lambda *_: self._initialize_active_window()
@@ -575,7 +589,7 @@ class Notch(Window):
                 corner.set_visible(False)
 
         if data.PANEL_THEME == "Notch" and data.BAR_POSITION != "Top":
-            GLib.timeout_add(250, self._check_occlusion)
+            self._queue_occlusion_refresh()
         elif data.PANEL_THEME == "Notch":
             self.notch_revealer.set_reveal_child(True)
         else:
@@ -1010,6 +1024,10 @@ class Notch(Window):
             self.active_window.set_tooltip_text(self._active_title)
         return False
 
+    def _queue_occlusion_refresh(self, *_):
+        if self._occlusion_refresh_id is None:
+            self._occlusion_refresh_id = GLib.timeout_add(50, self._check_occlusion)
+
     def _check_occlusion(self):
         """
         Check if top 40px of the screen is occluded by any window
@@ -1019,11 +1037,28 @@ class Notch(Window):
         occlusion_edge = "top"
         occlusion_size = 40
 
-        if not (self.is_hovered or self._is_notch_open or self._prevent_occlusion):
-            is_occluded = check_occlusion((occlusion_edge, occlusion_size))
-            self.notch_revealer.set_reveal_child(not is_occluded)
+        self._occlusion_refresh_id = None
+        if self.is_hovered or self._is_notch_open or self._prevent_occlusion:
+            return False
 
-        return True
+        try:
+            workspace = json.loads(
+                self._hyprland_connection.send_command("j/activeworkspace").reply.decode()
+            )["id"]
+            monitors = json.loads(
+                self._hyprland_connection.send_command("j/monitors").reply.decode()
+            )
+            clients = json.loads(
+                self._hyprland_connection.send_command("j/clients").reply.decode()
+            )
+            is_occluded = check_occlusion(
+                (occlusion_edge, occlusion_size), clients, monitors, workspace
+            )
+            self.notch_revealer.set_reveal_child(not is_occluded)
+        except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+            self.notch_revealer.set_reveal_child(True)
+
+        return False
 
     def _initialize_active_window(self):
         """Perform the single startup query needed before events take over."""

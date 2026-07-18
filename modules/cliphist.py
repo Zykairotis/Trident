@@ -148,7 +148,6 @@ class ClipHistory(Box):
     def open(self):
         """Open the clipboard history panel and load items"""
         self.cancel_pending()
-        self._remember_paste_target()
         self._is_open = True
         self._loading = True
         self.search_entry.set_text("")
@@ -180,6 +179,7 @@ class ClipHistory(Box):
             self._paste_target_address = ""
 
     def _load_clipboard_items(self, session_generation):
+        self._remember_paste_target()
         try:
             result = subprocess.run(
                 ["cliphist", "list"],
@@ -635,33 +635,33 @@ class ClipHistory(Box):
         GLib.timeout_add(500, _focus_target)
 
     def delete_item(self, item_id):
-        """Delete the selected clipboard item (GLib.idle_add)"""
+        """Delete the selected clipboard item without blocking GTK."""
         def delete():
             try:
                 subprocess.run(
                     ["cliphist", "delete", item_id],
                     check=True
                 )
-                self._pending_updates = True
-                if not self._loading:
-                    self.open()
+                GLib.idle_add(self._refresh_after_mutation)
             except subprocess.CalledProcessError as e:
                 print(f"Error deleting clipboard item: {e}", file=sys.stderr)
-            return False
-        GLib.idle_add(delete)
+        Thread(target=delete, daemon=True).start()
 
     def clear_history(self):
-        """Clear all clipboard history (GLib.idle_add)"""
+        """Clear all clipboard history without blocking GTK."""
         def clear():
             try:
                 subprocess.run(["cliphist", "wipe"], check=True)
-                self._pending_updates = True
-                if not self._loading:
-                    self.open()
+                GLib.idle_add(self._refresh_after_mutation)
             except subprocess.CalledProcessError as e:
                 print(f"Error clearing clipboard history: {e}", file=sys.stderr)
-            return False
-        GLib.idle_add(clear)
+        Thread(target=clear, daemon=True).start()
+
+    def _refresh_after_mutation(self):
+        self._pending_updates = True
+        if not self._loading and self._is_open:
+            self.open()
+        return False
 
     def filter_items(self, entry, *_):
         """Filter clipboard items based on search text"""

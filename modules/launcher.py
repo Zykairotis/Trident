@@ -19,7 +19,7 @@ from gi.repository import Gdk, GLib, Gtk
 import config.data as data
 import modules.icons as icons
 from modules.dock import Dock
-from modules.updater import run_updater
+from modules.updater import check_for_updates
 from utils.conversion import Conversion
 
 tooltip_settings = f"<b>Open {data.APP_NAME_CAP} Settings</b>"
@@ -406,7 +406,7 @@ class AppLauncher(Box):
             case ":p":
                 self.notch.open_notch("power")
             case ":update":
-                GLib.idle_add(lambda: run_updater(force=True))
+                GLib.idle_add(check_for_updates, True)
             case _:
                 children = self._current_buttons()
                 if children:

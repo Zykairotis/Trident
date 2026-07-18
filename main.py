@@ -26,7 +26,7 @@ from modules.dock import Dock
 from modules.notch import Notch
 from modules.deskwidgets import Deskwidgets
 from modules.notifications import NotificationPopup
-from modules.updater import run_updater
+from modules.updater import check_for_updates
 from services.agent_deck import AgentDeckService
 from utils.benchmark_probe import BenchmarkProbe
 from utils.ui_debug import UiDebug
@@ -92,9 +92,9 @@ if __name__ == "__main__":
     config = load_config()
 
     if UPDATER:
-        GLib.idle_add(run_updater)
+        GLib.idle_add(check_for_updates)
         # Every hour
-        GLib.timeout_add(3600000, run_updater)
+        GLib.timeout_add(3600000, lambda: (check_for_updates(), True)[1])
 
     corners = Corners()
     agent_deck = AgentDeckService() if config.get("agent_deck_enabled", True) else None
