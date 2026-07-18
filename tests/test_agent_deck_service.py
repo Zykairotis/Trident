@@ -37,4 +37,10 @@ assert events[-1].event_type == "run_error"
 assert service.runs["agent-1"].run_id == first_resumed_run
 assert service.runs["agent-1"].finished_at is not None
 
+# Filesystem event bursts collapse into one refresh.
+refreshes = []
+service.refresh = lambda: refreshes.append(True)
+service._refresh_from_event()
+assert refreshes == [True]
+
 print("AgentDeckService self-check passed")

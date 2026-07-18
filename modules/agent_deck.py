@@ -15,7 +15,7 @@ STATUS_LABELS = {
     "rate_limited": "Rate limited",
     "running": "Running",
     "stopped": "Stopped",
-    "waiting": "Waiting",
+    "waiting": "Awaiting input",
 }
 
 

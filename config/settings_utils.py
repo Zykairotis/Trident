@@ -329,6 +329,7 @@ bind = {bind_vars.get('prefix_emoji', 'SUPER')}, {bind_vars.get('suffix_emoji', 
 bind = {bind_vars.get('prefix_power', 'SUPER')}, {bind_vars.get('suffix_power', 'ESCAPE')}, exec, $fabricSend 'notch.open_notch("power")' # Power Menu
 bind = {bind_vars.get('prefix_caffeine', 'SUPER SHIFT')}, {bind_vars.get('suffix_caffeine', 'M')}, exec, $fabricSend 'notch.dashboard.widgets.buttons.caffeine_button.toggle_inhibit(external=True)' # Toggle Caffeine
 bind = {bind_vars.get('prefix_css', 'SUPER SHIFT')}, {bind_vars.get('suffix_css', 'B')}, exec, $fabricSend 'app.set_css()' # Reload CSS
+bind = SUPER SHIFT, A, exec, $fabricSend 'bar.agent_session_lane.toggle_popover()' # Agent Deck
 bind = {bind_vars.get('prefix_restart_inspector', 'SUPER CTRL ALT')}, {bind_vars.get('suffix_restart_inspector', 'B')}, exec, killall {APP_NAME}; uwsm-app {home}/.venv/bin/python {home}/.config/{APP_NAME}/main.py # Restart with inspector
 bind = {bind_vars.get('prefix_ui_debug', 'SUPER CTRL')}, {bind_vars.get('suffix_ui_debug', 'I')}, exec, $fabricSend 'ui_debug.arm_dropper()' # Pick Trident UI element
 bind = {bind_vars["prefix_config"]}, {bind_vars["suffix_config"]}, exec,uwsm app -- {home}/.venv/bin/python {home}/.config/{APP_NAME}/config/config.py

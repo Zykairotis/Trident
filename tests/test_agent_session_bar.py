@@ -5,11 +5,13 @@ import os
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, Gtk
 
 os.environ["XDG_STATE_HOME"] = tempfile.mkdtemp(prefix="trident-agent-bar-test-")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -46,7 +48,7 @@ bar.show_all()
 
 assert bar.get_visible() and bar.icon_button.get_visible()
 assert bar.strip_events.get_visible()
-assert bar.get_size_request()[0] == 256
+assert bar.get_size_request()[0] == 320
 assert bar.icon_image.get_storage_type() == Gtk.ImageType.PIXBUF
 assert "trident" in bar.session_label.get_text().casefold()
 assert bar.running_count.get_text() == "1"
@@ -60,8 +62,7 @@ assert bar.done_count.get_text() == "1"
 assert bar._selected_session_name() == "Trading-Z"
 
 bar._build_popover()
-header = bar.popover_box.get_children()[0]
-assert header.get_children()[0].get_text() == "Agent Deck · Trading-Z"
+assert bar.popover_box.get_children()[0].get_name() == "agent-popover-scroll"
 
 bar._select_session(1)
 assert "trident" in bar.session_label.get_text().casefold()
@@ -120,17 +121,27 @@ mixed = AgentSessionBar(mixed_service)
 mixed.show_all()
 assert len(mixed._sessions()) == 3
 assert mixed.selected_tool == "codex"
-assert "codex" in mixed.session_label.get_text().casefold()
+assert mixed.session_label.get_text() == "client-a  ›  Codex"
 mixed._select_session(1)
 assert mixed.selected_tool == "claude"
+assert mixed.session_label.get_text() == "client-a  ›  Claude"
 mixed._select_session(1)
 assert mixed.selected_tool == "pi"
+assert mixed.session_label.get_text() == "client-b  ›  Pi"
 mixed.dropdown.destroy()
 
 # Same paths, worktrees, and forks remain separate Agent Deck sessions.
 assert [session.id for session in mixed._sessions()] == ["codex", "claude", "pi"]
 mixed._select_session(1)
 assert mixed.selected_session_id == "codex"
+
+# Most recent status transition becomes the strip's selected session.
+mixed_service.emit(
+    "status-changed",
+    SimpleNamespace(session=mixed_service.sessions["pi"]),
+)
+assert mixed.selected_session_id == "pi"
+assert mixed.session_label.get_text() == "client-b  ›  Pi"
 
 service.sessions = {}
 service.last_error = "agent-deck unavailable"
@@ -155,9 +166,53 @@ service.sessions = {
     ),
 }
 bar.rebuild()
-bar._open_popover()
+bar.toggle_popover()
 flush_events()
 assert bar.dropdown.get_visible()
+assert bar._popover_open
+assert bar.dropdown.get_size_request() == (560, 1)
+bar._reveal_popover()
+assert bar.popover_revealer.get_reveal_child()
+
+class Key:
+    def __init__(self, keyval):
+        self.keyval = keyval
+
+assert bar._on_dropdown_key(bar.dropdown, Key(Gdk.KEY_Down)) is True
+assert bar.selected_session_id == "two"
+assert bar.popover_rows[1].get_style_context().has_class("selected-project")
+assert not bar.popover_rows[0].get_style_context().has_class("selected-project")
+assert bar._on_dropdown_key(bar.dropdown, Key(Gdk.KEY_Down)) is True
+assert bar.selected_session_id == "one"
+assert bar._on_dropdown_key(bar.dropdown, Key(Gdk.KEY_Up)) is True
+assert bar.selected_session_id == "two"
+attached = []
+service.attach = lambda session_id: attached.append(session_id)
+assert bar._on_dropdown_key(bar.dropdown, Key(Gdk.KEY_Return)) is True
+assert attached == ["two"]
+
+class PrimaryClick:
+    button = 1
+
+class SecondaryClick:
+    button = 3
+
+assert bar._on_icon_press(bar.icon_button, SecondaryClick()) is False
+assert bar._on_icon_press(bar.icon_button, PrimaryClick()) is True
+assert not bar._popover_open
+assert bar._on_icon_press(bar.icon_button, PrimaryClick()) is True
+assert bar._popover_open
+
+bar._open_popover()
+assert not bar._popover_open
+assert not bar.popover_revealer.get_reveal_child()
+bar._open_popover()
+assert bar._popover_open
+assert bar.popover_revealer.get_reveal_child()
+bar._close_dropdown()
+bar._on_popover_revealed(bar.popover_revealer, None)
+assert not bar.dropdown.get_visible()
+popover_children = tuple(bar.popover_box.get_children())
 
 bar._close_dropdown()
 flush_events()
@@ -170,6 +225,7 @@ flush_events()
 assert bar.get_visible()
 assert bar.icon_button.get_visible()
 assert bar.dropdown.get_visible()
+assert tuple(bar.popover_box.get_children()) == popover_children
 
 bar.dropdown.destroy()
 print("AgentSessionBar open-close-reopen self-check passed")

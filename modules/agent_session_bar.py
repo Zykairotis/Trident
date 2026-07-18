@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from time import monotonic
 
 from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango
 
@@ -30,12 +31,16 @@ class AgentSessionBar(Gtk.Box):
         self.set_halign(Gtk.Align.CENTER)
         # Fabric's CenterBox can collapse expanding end children to 1px.
         # Keep compact strip's real GTK request independent from CSS sizing.
-        self.set_size_request(256, -1)
+        self.set_size_request(320, -1)
         self.set_visible(True)
         self.service = service
         self.selected_session_id = ""
         self.selected_tool = ""
         self._scrolling = False
+        self._popover_dirty = True
+        self._output_cache = {}
+        self._reveal_timer = 0
+        self._popover_open = False
         self.counter_style = getattr(
             data, "AGENT_DECK_COUNTER_STYLE", "horizontal"
         )
@@ -52,12 +57,13 @@ class AgentSessionBar(Gtk.Box):
         self.icon_image.set_name("agent-tool-icon")
         self.icon_button.add(self.icon_image)
         self.icon_button.set_tooltip_text("Show Agent Deck sessions")
-        self.icon_button.connect("clicked", self._open_popover)
+        self.icon_button.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+        self.icon_button.connect("button-press-event", self._on_icon_press)
 
-        self.session_label = Gtk.Label(xalign=0.5)
+        self.session_label = Gtk.Label(xalign=0)
         self.session_label.set_name("agent-strip-project")
         self.session_label.set_ellipsize(Pango.EllipsizeMode.END)
-        self.session_label.set_max_width_chars(18)
+        self.session_label.set_max_width_chars(28)
         self.session_label.add_events(
             Gdk.EventMask.SCROLL_MASK | Gdk.EventMask.SMOOTH_SCROLL_MASK
         )
@@ -97,7 +103,7 @@ class AgentSessionBar(Gtk.Box):
         self.strip_events = Gtk.EventBox()
         self.strip_events.set_name("agent-strip-events")
         self.strip_events.set_visible_window(False)
-        self.strip_events.set_size_request(256, -1)
+        self.strip_events.set_size_request(320, -1)
         self.strip_events.add_events(
             Gdk.EventMask.SCROLL_MASK | Gdk.EventMask.SMOOTH_SCROLL_MASK
         )
@@ -107,6 +113,18 @@ class AgentSessionBar(Gtk.Box):
 
         self.popover_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.popover_box.set_name("agent-session-popover")
+        self.popover_revealer = Gtk.Revealer()
+        self.popover_revealer.set_name("agent-popover-revealer")
+        self.popover_revealer.set_transition_type(
+            Gtk.RevealerTransitionType.SLIDE_UP
+            if data.BAR_POSITION == "Bottom"
+            else Gtk.RevealerTransitionType.SLIDE_DOWN
+        )
+        self.popover_revealer.set_transition_duration(180)
+        self.popover_revealer.add(self.popover_box)
+        self.popover_revealer.connect(
+            "notify::child-revealed", self._on_popover_revealed
+        )
         self.dropdown = WaylandWindow(
             name="agent-session-dropdown",
             title="trident-agent-dropdown",
@@ -115,15 +133,17 @@ class AgentSessionBar(Gtk.Box):
             exclusivity="none",
             keyboard_mode="on-demand",
             visible=False,
-            child=self.popover_box,
+            child=self.popover_revealer,
         )
         if data.GLASS_ENABLED:
             self.dropdown.add_style_class("glass-enabled")
-        self.dropdown.set_default_size(640, -1)
+        self.dropdown.set_default_size(560, -1)
+        self.dropdown.set_size_request(560, 1)
         self.dropdown.connect("key-press-event", self._on_dropdown_key)
 
         service.connect("snapshot-changed", lambda *_: self.rebuild())
         service.connect("service-error", lambda *_: self.rebuild())
+        service.connect("status-changed", self._follow_status_change)
         self.rebuild()
 
     def _show_strip(self):
@@ -137,7 +157,8 @@ class AgentSessionBar(Gtk.Box):
         label.set_name(f"agent-count-{kind}")
         return label
 
-    def rebuild(self):
+    def rebuild(self, rebuild_popover=True):
+        self._popover_dirty = True
         sessions = self._sessions()
 
         if sessions:
@@ -153,10 +174,17 @@ class AgentSessionBar(Gtk.Box):
             running = counts["running"]
             waiting = counts["waiting"]
             done = counts["done"]
-            self.session_label.set_text(f"{selected.title} · {running} running")
+            group = GLib.markup_escape_text(selected.group)
+            title = GLib.markup_escape_text(selected.title)
+            self.session_label.set_markup(
+                f'<span weight="normal">{group}</span>  ›  <b>{title}</b>'
+                if selected.group and selected.group != selected.title
+                else f"<b>{title}</b>"
+            )
             self.session_label.set_tooltip_text(
-                f"Session {session_index + 1} of {len(sessions)} · "
-                f"group: {selected.group or 'Ungrouped'} · scroll to switch sessions"
+                f"{selected.group + ' › ' if selected.group and selected.group != selected.title else ''}"
+                f"{selected.title} · session {session_index + 1} of {len(sessions)} · "
+                "scroll to switch sessions"
             )
             self._set_tool_icon(selected.tool)
             self.selected_tool = TOOL_ALIASES.get(
@@ -190,7 +218,11 @@ class AgentSessionBar(Gtk.Box):
         )
         self._show_strip()
 
-        if self.dropdown.get_visible():
+        if (
+            rebuild_popover
+            and self.dropdown.get_visible()
+            and self.popover_revealer.get_reveal_child()
+        ):
             self._build_popover()
 
     def _set_tool_icon(self, tool):
@@ -253,85 +285,132 @@ class AgentSessionBar(Gtk.Box):
         self._scrolling = False
         return False
 
+    def _follow_status_change(self, _service, event):
+        session_id = event.session.id
+        if session_id in self.service.sessions:
+            self.selected_session_id = session_id
+            self.rebuild()
+
+    def _on_icon_press(self, _button, event):
+        if event.button != Gdk.BUTTON_PRIMARY:
+            return False
+        self.toggle_popover()
+        return True
+
     def _open_popover(self, *_):
-        self._build_popover()
+        if self._popover_open:
+            return self._close_dropdown()
+        self._popover_open = True
+        if self.dropdown.get_visible():
+            self.popover_revealer.set_reveal_child(True)
+            return True
+        if self._popover_dirty:
+            self._build_popover()
         self._position_dropdown()
+        self.popover_revealer.set_reveal_child(False)
         self.dropdown.show_all()
         self.dropdown.present()
         self.dropdown.grab_focus()
+        self._reveal_timer = GLib.timeout_add(30, self._reveal_popover)
         self._show_strip()
 
+    def toggle_popover(self):
+        return self._open_popover()
+
+    def _reveal_popover(self):
+        self._reveal_timer = 0
+        if self._popover_open and self.dropdown.get_visible():
+            self.popover_revealer.set_reveal_child(True)
+        return False
+
     def _position_dropdown(self):
-        strip_x = 0
-        widget = self.strip
-        while widget is not None and widget != widget.get_toplevel():
-            strip_x += widget.get_allocation().x
-            widget = widget.get_parent()
-        strip_right = strip_x + self.strip.get_allocated_width()
+        translated = self.icon_button.translate_coordinates(
+            self.icon_button.get_toplevel(), 0, 0
+        )
+        icon_x = translated[0] if translated else 0
         screen_width = Gdk.Screen.get_default().get_width()
-        right = max(8, screen_width - strip_right)
+        popup_width = 560
+        left = max(8, min(icon_x, screen_width - popup_width - 8))
+        right = screen_width - left - popup_width
         edge = "bottom" if data.BAR_POSITION == "Bottom" else "top"
-        gap = 10
         if edge == "top":
-            self.dropdown.set_margin(f"{gap}px {right}px 0px 0px")
+            self.dropdown.set_margin(f"2px {right}px 0px 0px")
         else:
-            self.dropdown.set_margin(f"0px {right}px {gap}px 0px")
+            self.dropdown.set_margin(f"0px {right}px 2px 0px")
 
     def _on_dropdown_key(self, _widget, event):
         if event.keyval == Gdk.KEY_Escape:
             return self._close_dropdown()
+        if event.keyval in (Gdk.KEY_Up, Gdk.KEY_KP_Up):
+            return self._navigate_popover(-1)
+        if event.keyval in (Gdk.KEY_Down, Gdk.KEY_KP_Down):
+            return self._navigate_popover(1)
+        if event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
+            session = self.service.sessions.get(self.selected_session_id)
+            if session:
+                self.service.attach(session.id)
+                return True
+        return False
+
+    def _navigate_popover(self, step):
+        sessions = self._sessions()
+        if not sessions:
+            return True
+        ids = [session.id for session in sessions]
+        index = ids.index(self.selected_session_id) if self.selected_session_id in ids else 0
+        self.selected_session_id = ids[(index + step) % len(ids)]
+        self.rebuild(rebuild_popover=False)
+        self._sync_popover_selection()
+        return True
+
+    def _sync_popover_selection(self):
+        selected_row = None
+        for row in getattr(self, "popover_rows", []):
+            context = row.get_style_context()
+            context.remove_class("selected-project")
+            if row.agent_session.id == self.selected_session_id:
+                context.add_class("selected-project")
+                selected_row = row
+        self._popover_dirty = False
+        if selected_row:
+            GLib.idle_add(self._scroll_to_row, selected_row)
+
+    def _scroll_to_row(self, row):
+        adjustment = self.popover_scroll.get_vadjustment()
+        allocation = row.get_allocation()
+        top = allocation.y
+        bottom = top + allocation.height
+        if top < adjustment.get_value():
+            adjustment.set_value(top)
+        elif bottom > adjustment.get_value() + adjustment.get_page_size():
+            adjustment.set_value(bottom - adjustment.get_page_size())
         return False
 
     def _close_dropdown(self):
-        self.dropdown.hide()
+        self._popover_open = False
+        if self._reveal_timer:
+            GLib.source_remove(self._reveal_timer)
+            self._reveal_timer = 0
+        self.popover_revealer.set_reveal_child(False)
         self._show_strip()
         return True
 
+    def _on_popover_revealed(self, revealer, _property):
+        if (
+            not self._popover_open
+            and not revealer.get_child_revealed()
+            and not revealer.get_reveal_child()
+        ):
+            self.dropdown.hide()
+
     def _build_popover(self):
+        self._popover_dirty = False
         for child in self.popover_box.get_children():
             child.destroy()
 
-        counts = self.service.counts()
-        selected_name = self._selected_session_name()
-        title = Gtk.Label(
-            label=f"Agent Deck · {selected_name}" if selected_name else "Agent Deck sessions",
-            xalign=0,
-        )
-        title.set_name("agent-deck-heading")
-        summary = Gtk.Label(
-            label=(
-                f"{counts.get('running', 0)} running · "
-                f"{counts.get('waiting', 0)} waiting · "
-                f"{counts.get('error', 0)} error"
-            ),
-            xalign=0,
-        )
-        summary.set_name("agent-deck-summary")
-        refresh = Gtk.Button(label="↻")
-        refresh.set_name("agent-popover-icon-button")
-        refresh.connect("clicked", lambda *_: self.service.refresh())
-        close = Gtk.Button(label="×")
-        close.set_name("agent-popover-icon-button")
-        close.connect("clicked", lambda *_: self._close_dropdown())
-        header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
-        header.pack_start(title, False, False, 0)
-        header.pack_start(summary, True, True, 0)
-        header.pack_end(close, False, False, 0)
-        header.pack_end(refresh, False, False, 0)
-        self.popover_box.pack_start(header, False, False, 0)
-
-        headings = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        headings.set_name("agent-table-header")
-        headings.pack_start(self._column("Project / agent", 18), True, True, 0)
-        headings.pack_start(self._column("Recent output", 25), True, True, 0)
-        headings.pack_start(self._column("Tool", 10), False, False, 0)
-        headings.pack_start(self._column("Status", 9), False, False, 0)
-        self.popover_box.pack_start(headings, False, False, 0)
-
-        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
+        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         rows.set_name("agent-table-rows")
         sessions = self._sessions()
-        sessions.sort(key=lambda session: session.id != self.selected_session_id)
         for session in sessions:
             rows.pack_start(self._session_row(session), False, False, 0)
         if not sessions:
@@ -342,8 +421,10 @@ class AgentSessionBar(Gtk.Box):
         scroll = Gtk.ScrolledWindow()
         scroll.set_name("agent-popover-scroll")
         scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        scroll.set_size_request(610, min(360, max(82, len(sessions) * 54)))
+        scroll.set_size_request(530, min(300, max(74, len(sessions) * 54)))
         scroll.add(rows)
+        self.popover_rows = rows.get_children()
+        self.popover_scroll = scroll
         self.popover_box.pack_start(scroll, True, True, 0)
         self.popover_box.show_all()
 
@@ -351,11 +432,14 @@ class AgentSessionBar(Gtk.Box):
         for row in rows.get_children():
             session = getattr(row, "agent_session", None)
             output_label = getattr(row, "output_label", None)
-            if session and output_label:
+            cached = self._output_cache.get(session.id) if session else None
+            if cached and monotonic() - cached[0] < 15:
+                self._set_output(output_label, cached[1], cached[2])
+            elif session and output_label:
                 self.service.output(
                     session.id,
-                    lambda success, output, label=output_label: self._set_output(
-                        label, success, output
+                    lambda success, output, session_id=session.id, label=output_label: self._cache_output(
+                        session_id, label, success, output
                     ),
                 )
 
@@ -375,21 +459,45 @@ class AgentSessionBar(Gtk.Box):
             row.get_style_context().add_class("selected-project")
         row.agent_session = session
 
-        identity = self._column(session.title, 18)
+        cursor = Gtk.Label(label="›")
+        cursor.set_name("agent-row-cursor")
+
+        identity = Gtk.Label(xalign=0)
+        group = GLib.markup_escape_text(session.group)
+        title = GLib.markup_escape_text(session.title)
+        identity.set_markup(
+            f'<span weight="normal">{group}</span>  ›  <b>{title}</b>'
+            if session.group and session.group != session.title
+            else f"<b>{title}</b>"
+        )
+        identity.set_name("agent-row-title")
+        identity.set_ellipsize(Pango.EllipsizeMode.END)
         identity.set_tooltip_text(display_path(session.path))
-        output = self._column("Loading…", 25)
+        output = self._column("Loading…", 42)
+        output.set_name("agent-row-output")
         row.output_label = output
-        tool = self._column(session.tool.title(), 10)
-        status = self._column(STATUS_LABELS.get(session.status, session.status.title()), 9)
+        details = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
+        details.pack_start(identity, False, False, 0)
+        details.pack_start(output, False, False, 0)
+        tool = Gtk.Label(label=session.tool.title())
+        tool.set_name("agent-row-tool")
+        status = self._column(STATUS_LABELS.get(session.status, session.status.title()), 13)
         status.set_name("agent-table-status")
-        attach = Gtk.Button(label="Attach")
+        status_dot = Gtk.Label(label="●")
+        status_dot.set_name("agent-row-status-dot")
+        status_line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        status_line.pack_start(status_dot, False, False, 0)
+        status_line.pack_start(status, False, False, 0)
+        meta = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        meta.pack_start(status_line, False, False, 0)
+        meta.pack_start(tool, False, False, 0)
+        attach = Gtk.Button(label="Open ↵")
         attach.set_name("agent-row-action")
         attach.connect("clicked", lambda *_: self.service.attach(session.id))
 
-        row.pack_start(identity, True, True, 0)
-        row.pack_start(output, True, True, 0)
-        row.pack_start(tool, False, False, 0)
-        row.pack_start(status, False, False, 0)
+        row.pack_start(cursor, False, False, 0)
+        row.pack_start(details, True, True, 0)
+        row.pack_start(meta, False, False, 0)
         row.pack_end(attach, False, False, 0)
         return row
 
@@ -403,3 +511,7 @@ class AgentSessionBar(Gtk.Box):
     def _set_output(label, success, output):
         text = " ".join((output or "No output").split())
         label.set_text(text[:180] if success else "Output unavailable")
+
+    def _cache_output(self, session_id, label, success, output):
+        self._output_cache[session_id] = (monotonic(), success, output)
+        self._set_output(label, success, output)

@@ -28,6 +28,7 @@ from modules.deskwidgets import Deskwidgets
 from modules.notifications import NotificationPopup
 from modules.updater import run_updater
 from services.agent_deck import AgentDeckService
+from utils.benchmark_probe import BenchmarkProbe
 from utils.ui_debug import UiDebug
 
 
@@ -136,6 +137,7 @@ if __name__ == "__main__":
         )
 
     app.set_css = set_css
+    benchmark_probe = BenchmarkProbe(notch=notch, bar=bar, app=app)
 
     app.set_css()
     app.run()

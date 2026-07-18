@@ -5,7 +5,7 @@
 }
 
 #agent-session-strip {
-  min-width: 224px;
+  min-width: 288px;
   min-height: 30px;
   border-radius: 11px;
   background-color: alpha(var(--shadow), 0.92);
@@ -42,7 +42,7 @@
 }
 
 #agent-strip-project {
-  min-width: 132px;
+  min-width: 196px;
   padding: 0 8px;
   color: var(--foreground);
   font-size: 10px;
@@ -154,50 +154,88 @@
 }
 
 #agent-session-popover {
-  min-width: 610px;
-  padding: 10px;
+  min-width: 530px;
+  padding: 8px;
   border-radius: 16px;
-  background-color: alpha(var(--surface), 0.88);
-  border: 1px solid alpha(var(--foreground), 0.18);
-  box-shadow: 0 10px 28px alpha(black, 0.34);
-}
-
-#agent-table-header {
-  padding: 6px 9px;
-  border-radius: 9px;
-  background-color: alpha(var(--surface-bright), 0.42);
-  border: 1px solid alpha(var(--foreground), 0.07);
-}
-
-#agent-table-header label {
-  color: var(--outline);
-  font-size: 10px;
-  font-weight: bold;
+  background-color: alpha(var(--surface), 0.96);
+  border: 1px solid alpha(var(--foreground), 0.13);
+  box-shadow: 0 16px 40px alpha(black, 0.40);
 }
 
 #agent-table-rows {
-  border-radius: 10px;
-  background-color: alpha(var(--surface), 0.30);
-  border: 1px solid alpha(var(--foreground), 0.07);
+  padding: 1px;
+  background-color: transparent;
+  border: none;
 }
 
 #agent-table-row {
   min-height: 38px;
-  padding: 5px 8px;
-  border-bottom: 1px solid alpha(var(--foreground), 0.08);
+  padding: 5px 7px;
+  border-radius: 9px;
+  background-color: alpha(var(--surface-bright), 0.30);
+  border: 1px solid alpha(var(--foreground), 0.06);
 }
 
 #agent-table-row:hover {
-  background-color: alpha(var(--surface-bright), 0.45);
+  background-color: alpha(var(--surface-bright), 0.55);
+  border-color: alpha(var(--foreground), 0.11);
 }
 
 #agent-table-row.selected-project {
-  background-color: alpha(var(--primary), 0.09);
-  border-left: 2px solid alpha(var(--primary), 0.72);
+  background-color: alpha(var(--primary), 0.14);
+  border-color: alpha(var(--primary), 0.48);
+  border-left: 3px solid var(--primary);
+}
+
+#agent-row-cursor {
+  min-width: 8px;
+  color: transparent;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+#agent-table-row.selected-project #agent-row-cursor {
+  color: var(--primary);
+}
+
+#agent-row-title {
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+#agent-row-output {
+  color: var(--outline);
+  font-size: 9px;
+}
+
+#agent-row-tool {
+  color: var(--outline);
+  font-size: 9px;
+}
+
+#agent-row-status-dot {
+  color: var(--outline);
+  font-size: 7px;
+}
+
+#agent-table-row.status-running #agent-row-status-dot {
+  color: var(--green);
+}
+
+#agent-table-row.status-waiting #agent-row-status-dot,
+#agent-table-row.status-approval_required #agent-row-status-dot,
+#agent-table-row.status-rate_limited #agent-row-status-dot {
+  color: var(--yellow);
+}
+
+#agent-table-row.status-error #agent-row-status-dot,
+#agent-table-row.status-stopped #agent-row-status-dot {
+  color: var(--error);
 }
 
 #agent-table-status {
   color: var(--primary);
+  font-size: 11px;
   font-weight: bold;
 }
 
@@ -211,15 +249,18 @@
 }
 
 #agent-row-action {
-  padding: 4px 7px;
+  min-width: 50px;
+  padding: 4px 6px;
   border-radius: 8px;
-  background-color: alpha(var(--surface-bright), 0.48);
-  color: var(--primary);
-  border: 1px solid alpha(var(--foreground), 0.08);
+  background-color: alpha(var(--foreground), 0.07);
+  color: var(--foreground);
+  border: 1px solid alpha(var(--foreground), 0.10);
 }
 
 #agent-row-action:hover {
-  background-color: alpha(var(--primary), 0.20);
+  background-color: alpha(var(--primary), 0.18);
+  color: var(--primary);
+  border-color: alpha(var(--primary), 0.32);
 }
 
 #agent-deck-dashboard {
@@ -227,13 +268,6 @@
   padding: 8px;
 }
 
-#agent-deck-heading {
-  color: var(--foreground);
-  font-size: 15px;
-  font-weight: bold;
-}
-
-#agent-deck-summary,
 #agent-session-meta,
 #agent-session-path,
 #agent-session-lifecycle {
@@ -271,6 +305,16 @@
   padding: 6px 9px;
   border-radius: 9px;
   background-color: var(--surface-bright);
+}
+
+#agent-popover-icon-button {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 10px;
+  color: var(--outline);
+  background-color: alpha(var(--foreground), 0.06);
+  border: 1px solid alpha(var(--foreground), 0.07);
 }
 
 #agent-action-button:hover,
@@ -321,7 +365,11 @@
   color: var(--outline);
 }
 
-.glass-enabled #agent-session-strip,
+.glass-enabled #agent-session-strip {
+  background-color: var(--glass-compact-bg);
+  box-shadow: none;
+}
+
 .glass-enabled #agent-session-card {
   background-color: var(--glass-control-bg);
   box-shadow: none;

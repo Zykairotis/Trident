@@ -423,10 +423,20 @@ class WallpaperSelector(Box):
             print(f"[WALLPAPER] Theme generated for: {full_path}")
 
     @staticmethod
-    def _backend_is_ready(client):
+    def _wayland_env():
+        env = os.environ.copy()
+        env.setdefault("XDG_RUNTIME_DIR", GLib.get_user_runtime_dir())
+        display = Gdk.Display.get_default()
+        if display is not None:
+            env["WAYLAND_DISPLAY"] = display.get_name()
+        return env
+
+    @staticmethod
+    def _backend_is_ready(client, env):
         try:
             return subprocess.run(
                 [client, "query"],
+                env=env,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 timeout=1,
@@ -437,9 +447,10 @@ class WallpaperSelector(Box):
 
     @classmethod
     def _apply_with_available_backend(cls, full_path):
+        env = cls._wayland_env()
         backends = [
-            ("awww", "awww-daemon"),
             ("swww", "swww-daemon"),
+            ("awww", "awww-daemon"),
         ]
 
         # Prefer a daemon which is already serving this session, then fall back
@@ -448,7 +459,8 @@ class WallpaperSelector(Box):
             (
                 backend
                 for backend in backends
-                if shutil.which(backend[0]) and cls._backend_is_ready(backend[0])
+                if shutil.which(backend[0])
+                and cls._backend_is_ready(backend[0], env)
             ),
             None,
         )
@@ -466,10 +478,11 @@ class WallpaperSelector(Box):
             return False
 
         client, daemon = selected
-        if not cls._backend_is_ready(client):
+        if not cls._backend_is_ready(client, env):
             try:
                 subprocess.Popen(
                     [daemon, "--quiet"],
+                    env=env,
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                     start_new_session=True,
@@ -479,7 +492,7 @@ class WallpaperSelector(Box):
                 return False
 
             for _ in range(20):
-                if cls._backend_is_ready(client):
+                if cls._backend_is_ready(client, env):
                     break
                 time.sleep(0.1)
             else:
@@ -504,6 +517,7 @@ class WallpaperSelector(Box):
         try:
             result = subprocess.run(
                 command,
+                env=env,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.PIPE,
                 text=True,

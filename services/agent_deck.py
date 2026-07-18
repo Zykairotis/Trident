@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
-from gi.repository import GLib, GObject
+from gi.repository import Gio, GLib, GObject
 
 import config.data as data
 
@@ -102,6 +102,8 @@ class AgentDeckService(GObject.GObject):
         self.runs: dict[str, AgentRun] = {}
         self.last_error = ""
         self._timer_id = 0
+        self._refresh_debounce_id = 0
+        self._monitors = []
         self._polling = False
         self._stopped = False
         self._initialized = False
@@ -114,13 +116,59 @@ class AgentDeckService(GObject.GObject):
         if self._timer_id or self._stopped:
             return
         self.refresh()
-        self._timer_id = GLib.timeout_add_seconds(self.poll_interval, self._poll_tick)
+        monitored = self._start_monitors()
+        fallback_interval = max(10, self.poll_interval) if monitored else self.poll_interval
+        self._timer_id = GLib.timeout_add_seconds(fallback_interval, self._poll_tick)
 
     def stop(self) -> None:
         self._stopped = True
         if self._timer_id:
             GLib.source_remove(self._timer_id)
             self._timer_id = 0
+        if self._refresh_debounce_id:
+            GLib.source_remove(self._refresh_debounce_id)
+            self._refresh_debounce_id = 0
+        for monitor in self._monitors:
+            monitor.cancel()
+        self._monitors.clear()
+
+    def _start_monitors(self) -> bool:
+        data_dir = Path(GLib.get_user_data_dir()) / "agent-deck"
+        paths = [data_dir / "hooks", data_dir / "profiles" / "default"]
+        for path in paths:
+            if not path.is_dir():
+                continue
+            try:
+                monitor = Gio.File.new_for_path(str(path)).monitor_directory(
+                    Gio.FileMonitorFlags.WATCH_MOVES, None
+                )
+                monitor.connect("changed", self._on_state_changed)
+                self._monitors.append(monitor)
+            except GLib.Error:
+                continue
+        return bool(self._monitors)
+
+    def _on_state_changed(self, _monitor, file, _other_file, event_type) -> None:
+        if self._stopped or event_type not in {
+            Gio.FileMonitorEvent.CHANGED,
+            Gio.FileMonitorEvent.CHANGES_DONE_HINT,
+            Gio.FileMonitorEvent.CREATED,
+            Gio.FileMonitorEvent.DELETED,
+            Gio.FileMonitorEvent.MOVED_IN,
+            Gio.FileMonitorEvent.MOVED_OUT,
+        }:
+            return
+        name = file.get_basename() or ""
+        if not (name.endswith(".json") or name.startswith("state.db")):
+            return
+        if self._refresh_debounce_id:
+            GLib.source_remove(self._refresh_debounce_id)
+        self._refresh_debounce_id = GLib.timeout_add(75, self._refresh_from_event)
+
+    def _refresh_from_event(self) -> bool:
+        self._refresh_debounce_id = 0
+        self.refresh()
+        return False
 
     def _poll_tick(self) -> bool:
         self.refresh()

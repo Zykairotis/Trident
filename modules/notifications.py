@@ -14,7 +14,7 @@ from fabric.widgets.image import Image
 from fabric.widgets.label import Label
 from fabric.widgets.revealer import Revealer
 from fabric.widgets.scrolledwindow import ScrolledWindow
-from gi.repository import GdkPixbuf, GLib, Gtk
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 from loguru import logger
 from fabric.utils.helpers import get_relative_path
 
@@ -25,6 +25,11 @@ from widgets.wayland import WaylandWindow as Window
 
 PERSISTENT_DIR = f"/tmp/{data.APP_NAME}/notifications"
 PERSISTENT_HISTORY_FILE = os.path.join(PERSISTENT_DIR, "notification_history.json")
+SWIPE_DISMISS_MIN_PX = 48
+
+
+def should_dismiss_swipe(offset_x, width):
+    return offset_x >= min(SWIPE_DISMISS_MIN_PX, width * 0.35)
 
 
 # Get configurable app lists from settings
@@ -398,8 +403,43 @@ class NotificationBox(Box):
         if self._container:
             self._container.resume_all_timeouts()
 
+    def on_swipe_begin(self, *_):
+        if self._is_history:
+            return
+        self.stop_timeout()
+
+    def on_swipe_update(self, _gesture, offset_x, offset_y):
+        if self._is_history:
+            return
+        if abs(offset_y) > offset_x or offset_x <= 0:
+            self._reset_swipe()
+            return
+        offset = int(offset_x)
+        self.set_margin_start(offset)
+        self.set_margin_end(0)
+        width = max(1, self.get_allocated_width())
+        self.set_opacity(max(0.25, 1 - offset / width))
+
+    def on_swipe_end(self, _gesture, offset_x, offset_y):
+        if self._is_history:
+            return
+        width = max(1, self.get_allocated_width())
+        dismiss = offset_x > abs(offset_y) and should_dismiss_swipe(offset_x, width)
+        self._reset_swipe()
+        if dismiss:
+            self.notification.close("dismissed-by-user")
+        elif self._container:
+            self._container.resume_all_timeouts()
+
+    def _reset_swipe(self):
+        self.set_margin_start(0)
+        self.set_margin_end(0)
+        self.set_opacity(1)
+
     def start_timeout(self):
         self.stop_timeout()
+        if self.timeout_ms <= 0:
+            return
         self._timeout_id = GLib.timeout_add(self.timeout_ms, self.close_notification)
 
     def stop_timeout(self):
@@ -1147,7 +1187,7 @@ class NotificationContainer(Box):
         self.notification_history = notification_history_instance
 
         self._server = Notifications()
-        self._server.connect("notification-added", self.on_new_notification)
+        self._seen_notification_ids = set()
         self._pending_removal = False
         self._is_destroying = False
         self._destroy_timeout_id = None
@@ -1206,13 +1246,15 @@ class NotificationContainer(Box):
             orientation="v",
             children=[self.stack_box, self.navigation_revealer],
         )
+        self.swipe_events = Gtk.EventBox(name="notification-swipe-events")
+        self.swipe_events.add(self.notification_box_container)
 
         self.main_revealer = Revealer(
             name="notification-main-revealer",
             transition_type=revealer_transition_type,
             transition_duration=250,
             child_revealed=False,
-            child=self.notification_box_container,
+            child=self.swipe_events,
         )
 
         self.add(self.main_revealer)
@@ -1221,8 +1263,12 @@ class NotificationContainer(Box):
         self.current_index = 0
         self.update_navigation_buttons()
         self._destroyed_notifications = set()
+        self._notification_poll_id = GLib.timeout_add(100, self._poll_notifications)
 
     def on_new_notification(self, fabric_notif, id):
+        if id in self._seen_notification_ids:
+            return
+        self._seen_notification_ids.add(id)
         notification_history_instance = self.notification_history
         if notification_history_instance.do_not_disturb_enabled:
             logger.info(
@@ -1299,6 +1345,14 @@ class NotificationContainer(Box):
         self.main_revealer.set_reveal_child(True)
         self.update_navigation_buttons()
 
+    def _poll_notifications(self):
+        try:
+            for notification_id in list(self._server.notifications):
+                self.on_new_notification(self._server, notification_id)
+        except Exception:
+            logger.exception("Failed to poll notifications")
+        return True
+
     def show_previous(self, *args):
         if self.current_index > 0:
             self.current_index -= 1
@@ -1341,6 +1395,8 @@ class NotificationContainer(Box):
                 logger.info(
                     f"Cleaning up resources for dismissed notification {notification.id}"
                 )
+                if notif_box.get_parent() == self.stack:
+                    self.stack.remove(notif_box)
                 notif_box.destroy()
             elif (
                 reason_str == "NotificationCloseReason.EXPIRED"
@@ -1360,21 +1416,17 @@ class NotificationContainer(Box):
                 notif_box.destroy()
 
             if len(self.notifications) == 1:
-                self._is_destroying = True
                 self.navigation_revealer.set_reveal_child(False)
                 self.main_revealer.set_reveal_child(False)
-                self._destroy_generation += 1
-                generation = self._destroy_generation
                 if self._destroy_timeout_id is not None:
                     try:
                         GLib.source_remove(self._destroy_timeout_id)
                     except GLib.Error:
                         pass
-                self._destroy_timeout_id = GLib.timeout_add(
-                    self.main_revealer.get_transition_duration(),
-                    self._destroy_container,
-                    generation,
-                )
+                    self._destroy_timeout_id = None
+                self.notifications.clear()
+                self.current_index = 0
+                self.update_navigation_buttons()
                 return
 
             new_index = i
@@ -1491,6 +1543,22 @@ class NotificationPopup(Window):
             notification_history_instance=self.notification_history,
             revealer_transition_type="slide-down" if y_pos == "top" else "slide-up",
         )
+        self._swipe_notification = None
+        self._swipe_start_x = None
+        self.notification_container.swipe_events.add_events(
+            Gdk.EventMask.BUTTON_PRESS_MASK
+            | Gdk.EventMask.BUTTON_RELEASE_MASK
+            | Gdk.EventMask.POINTER_MOTION_MASK
+        )
+        self.notification_container.swipe_events.connect(
+            "button-press-event", self._on_swipe_press
+        )
+        self.notification_container.swipe_events.connect(
+            "button-release-event", self._on_swipe_release
+        )
+        self.notification_container.swipe_events.connect(
+            "motion-notify-event", self._on_swipe_motion
+        )
 
         self.show_box = Box()
         self.show_box.set_size_request(1, 1)
@@ -1506,6 +1574,52 @@ class NotificationPopup(Window):
             self.agent_deck.connect(
                 "attention-required", self._on_agent_attention
             )
+
+    def _current_notification(self):
+        notifications = self.notification_container.notifications
+        index = self.notification_container.current_index
+        return notifications[index] if 0 <= index < len(notifications) else None
+
+    def _on_swipe_press(self, _widget, event):
+        if event.button != 1:
+            return False
+        self._swipe_notification = self._current_notification()
+        self._swipe_start_x = event.x_root
+        if self._swipe_notification:
+            self._swipe_notification.stop_timeout()
+        return False
+
+    def _on_swipe_motion(self, _widget, event):
+        notification = self._swipe_notification
+        if notification is None or self._swipe_start_x is None:
+            return False
+        offset_x = event.x_root - self._swipe_start_x
+        shell = self.notification_container.stack_box
+        shell.set_margin_start(max(0, int(offset_x)))
+        width = max(1, shell.get_allocated_width())
+        shell.set_opacity(max(0.25, 1 - max(0, offset_x) / width))
+        return False
+
+    def _on_swipe_release(self, _widget, event):
+        notification = self._swipe_notification
+        offset_x = (
+            event.x_root - self._swipe_start_x
+            if self._swipe_start_x is not None
+            else 0
+        )
+        self._swipe_notification = None
+        self._swipe_start_x = None
+        shell = self.notification_container.stack_box
+        shell.set_margin_start(0)
+        shell.set_opacity(1)
+        if not notification or notification not in self.notification_container.notifications:
+            return False
+        width = max(1, shell.get_allocated_width())
+        if should_dismiss_swipe(offset_x, width):
+            notification.notification.close("dismissed-by-user")
+        else:
+            self.notification_container.resume_all_timeouts()
+        return False
 
     def _on_agent_attention(self, _service, event):
         """Route Agent Deck lifecycle events through Trident's notification server."""
