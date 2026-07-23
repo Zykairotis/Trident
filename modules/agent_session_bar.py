@@ -158,7 +158,8 @@ class AgentSessionBar(Gtk.Box):
         return label
 
     def rebuild(self, rebuild_popover=True):
-        self._popover_dirty = True
+        if rebuild_popover:
+            self._popover_dirty = True
         sessions = self._sessions()
 
         if sessions:
@@ -226,15 +227,21 @@ class AgentSessionBar(Gtk.Box):
             self._build_popover()
 
     def _set_tool_icon(self, tool):
+        image = self._tool_image(tool, 22)
+        self.icon_image.set_from_pixbuf(image.get_pixbuf()) if image.get_pixbuf() else self.icon_image.set_from_icon_name(
+            "utilities-terminal", Gtk.IconSize.MENU
+        )
+
+    @staticmethod
+    def _tool_image(tool, size):
         tool_key = TOOL_ALIASES.get(tool.casefold(), tool.casefold())
         icon_path = TOOL_ICON_DIR / f"{tool_key}.svg"
         if icon_path.is_file():
             pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(
-                str(icon_path), 22, 22, True
+                str(icon_path), size, size, True
             )
-            self.icon_image.set_from_pixbuf(pixbuf)
-        else:
-            self.icon_image.set_from_icon_name("utilities-terminal", Gtk.IconSize.MENU)
+            return Gtk.Image.new_from_pixbuf(pixbuf)
+        return Gtk.Image.new_from_icon_name("utilities-terminal", Gtk.IconSize.MENU)
 
     def _sessions(self):
         """Preserve Agent Deck CLI order; each returned item is one session."""
@@ -348,7 +355,7 @@ class AgentSessionBar(Gtk.Box):
         if event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
             session = self.service.sessions.get(self.selected_session_id)
             if session:
-                self.service.attach(session.id)
+                self._attach_session(session.id)
                 return True
         return False
 
@@ -385,6 +392,18 @@ class AgentSessionBar(Gtk.Box):
         elif bottom > adjustment.get_value() + adjustment.get_page_size():
             adjustment.set_value(bottom - adjustment.get_page_size())
         return False
+
+    def _attach_session(self, session_id):
+        self.selected_session_id = session_id
+        self.rebuild(rebuild_popover=False)
+        self.service.attach(session_id)
+        self._close_dropdown()
+
+    def _on_row_press(self, _row, event, session_id):
+        if event.button != Gdk.BUTTON_PRIMARY:
+            return False
+        self._attach_session(session_id)
+        return True
 
     def _close_dropdown(self):
         self._popover_open = False
@@ -444,16 +463,20 @@ class AgentSessionBar(Gtk.Box):
                 )
 
     @staticmethod
-    def _column(text, width):
+    def _column(text, width=None):
         label = Gtk.Label(label=text, xalign=0)
-        label.set_width_chars(width)
-        label.set_max_width_chars(width)
+        if width is not None:
+            label.set_width_chars(width)
+            label.set_max_width_chars(width)
         label.set_ellipsize(Pango.EllipsizeMode.END)
         return label
 
     def _session_row(self, session):
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        row = Gtk.EventBox()
         row.set_name("agent-table-row")
+        row.set_visible_window(False)
+        row.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+        row.connect("button-press-event", self._on_row_press, session.id)
         row.get_style_context().add_class(f"status-{session.status}")
         if session.id == self.selected_session_id:
             row.get_style_context().add_class("selected-project")
@@ -462,25 +485,17 @@ class AgentSessionBar(Gtk.Box):
         cursor = Gtk.Label(label="›")
         cursor.set_name("agent-row-cursor")
 
-        identity = Gtk.Label(xalign=0)
-        group = GLib.markup_escape_text(session.group)
-        title = GLib.markup_escape_text(session.title)
-        identity.set_markup(
-            f'<span weight="normal">{group}</span>  ›  <b>{title}</b>'
-            if session.group and session.group != session.title
-            else f"<b>{title}</b>"
-        )
-        identity.set_name("agent-row-title")
-        identity.set_ellipsize(Pango.EllipsizeMode.END)
-        identity.set_tooltip_text(display_path(session.path))
-        output = self._column("Loading…", 42)
+        content = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+
+        output = self._column("Loading…")
         output.set_name("agent-row-output")
+        output.set_tooltip_text(display_path(session.path))
         row.output_label = output
+        path = self._column(display_path(session.path))
+        path.set_name("agent-row-path")
         details = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
-        details.pack_start(identity, False, False, 0)
         details.pack_start(output, False, False, 0)
-        tool = Gtk.Label(label=session.tool.title())
-        tool.set_name("agent-row-tool")
+        details.pack_start(path, False, False, 0)
         status = self._column(STATUS_LABELS.get(session.status, session.status.title()), 13)
         status.set_name("agent-table-status")
         status_dot = Gtk.Label(label="●")
@@ -488,17 +503,20 @@ class AgentSessionBar(Gtk.Box):
         status_line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         status_line.pack_start(status_dot, False, False, 0)
         status_line.pack_start(status, False, False, 0)
-        meta = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-        meta.pack_start(status_line, False, False, 0)
-        meta.pack_start(tool, False, False, 0)
-        attach = Gtk.Button(label="Open ↵")
-        attach.set_name("agent-row-action")
-        attach.connect("clicked", lambda *_: self.service.attach(session.id))
+        tool_badge = Gtk.Box()
+        tool_badge.set_name("agent-row-tool-badge")
+        tool_icon = self._tool_image(session.tool, 20)
+        tool_icon.set_name("agent-row-tool-icon")
+        tool_badge.pack_start(tool_icon, False, False, 0)
+        side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        side.set_halign(Gtk.Align.END)
+        side.pack_start(status_line, False, False, 0)
+        side.pack_start(tool_badge, False, False, 0)
 
-        row.pack_start(cursor, False, False, 0)
-        row.pack_start(details, True, True, 0)
-        row.pack_start(meta, False, False, 0)
-        row.pack_end(attach, False, False, 0)
+        content.pack_start(cursor, False, False, 0)
+        content.pack_start(details, True, True, 0)
+        content.pack_end(side, False, False, 0)
+        row.add(content)
         return row
 
     def _selected_session_name(self):

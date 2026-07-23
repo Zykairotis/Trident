@@ -9,6 +9,8 @@ from loguru import logger
 
 from config.data import OTHERPLAYERS
 
+_default_manager = None
+
 
 class PlayerctlImportError(ImportError):
     """An error to raise when playerctl is not installed."""
@@ -283,11 +285,16 @@ class MprisPlayerManager(Service):
 
     @Property(object, "readable")
     def players(self):
-        for player in self._manager.get_property("player-names"):  # type: ignore
-            if OTHERPLAYERS or not player.name.startswith(("chromium", "firefox")):
-                return self._manager.get_property("players")  # type: ignore
+        return list(self._manager.get_property("players") or [])  # type: ignore
 
     def add_players(self):
         for player in self._manager.get_property("player-names"):  # type: ignore
             if OTHERPLAYERS or not player.name.startswith(("chromium", "firefox")):
                 self._manager.manage_player(Playerctl.Player.new_from_name(player))  # type: ignore
+
+
+def get_default_mpris_manager():
+    global _default_manager
+    if _default_manager is None:
+        _default_manager = MprisPlayerManager()
+    return _default_manager

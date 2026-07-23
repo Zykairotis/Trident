@@ -1,4 +1,5 @@
 import json
+from dataclasses import dataclass
 
 from fabric.hyprland.widgets import get_hyprland_connection
 from fabric.utils.helpers import get_desktop_applications, get_relative_path
@@ -30,6 +31,15 @@ from widgets.wayland import WaylandWindow as Window
 ACTIVE_TITLE_SPINNERS = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏◐◓◑◒|/-\\"
 ACTIVE_TITLE_MAX_CHARS = 30
 ACTIVE_WINDOW_ICON_SIZE = 20
+
+
+@dataclass(frozen=True)
+class FocusReturnTarget:
+    address: str
+    class_name: str
+    workspace_id: int
+    xwayland: bool
+    generation: int
 
 
 class Notch(Window):
@@ -522,6 +532,9 @@ class Notch(Window):
         )
 
         self._is_notch_open = False
+        self._focus_return_target = None
+        self._focus_session_generation = 0
+        self._focus_verify_source_id = None
         self._scrolling = False
 
         self.vert_comp_left = Box(name="vert-comp")
@@ -651,13 +664,71 @@ class Notch(Window):
     def _release_keyboard(self):
         self.set_keyboard_mode("on-demand")
 
-    def close_notch(self):
+    def _capture_focus_return_target(self):
+        if self._focus_return_target is not None:
+            return
+        if self._focus_verify_source_id is not None:
+            GLib.source_remove(self._focus_verify_source_id)
+            self._focus_verify_source_id = None
+        self._focus_session_generation += 1
+        try:
+            reply = self._hyprland_connection.send_command("j/activewindow").reply
+            client = json.loads(reply.decode())
+            address = client.get("address", "")
+            if not address:
+                return
+            self._focus_return_target = FocusReturnTarget(
+                address=address,
+                class_name=(client.get("class") or "").casefold(),
+                workspace_id=client.get("workspace", {}).get("id", 0),
+                xwayland=bool(client.get("xwayland", False)),
+                generation=self._focus_session_generation,
+            )
+        except (AttributeError, TypeError, ValueError, json.JSONDecodeError):
+            self._focus_return_target = None
+
+    def _restore_focus_return_target(self, after_focus=None):
+        target = self._focus_return_target
+        if target is None:
+            if after_focus:
+                after_focus(None)
+            return
+        if self._focus_verify_source_id is not None:
+            GLib.source_remove(self._focus_verify_source_id)
+            self._focus_verify_source_id = None
+        self._hyprland_connection.send_command(
+            f"/dispatch focuswindow address:{target.address}"
+        )
+        attempts = 0
+
+        def verify():
+            nonlocal attempts
+            attempts += 1
+            if target.generation != self._focus_session_generation:
+                self._focus_verify_source_id = None
+                return False
+            try:
+                reply = self._hyprland_connection.send_command("j/activewindow").reply
+                active = json.loads(reply.decode()).get("address", "")
+            except (AttributeError, TypeError, ValueError, json.JSONDecodeError):
+                active = ""
+            if active == target.address or attempts >= 20:
+                self._focus_verify_source_id = None
+                self._focus_return_target = None
+                if after_focus and active == target.address:
+                    GLib.timeout_add(400, lambda: (after_focus(target), False)[1])
+                return False
+            return True
+
+        self._focus_verify_source_id = GLib.timeout_add(20, verify)
+
+    def close_notch(self, *, restore_focus=True, after_focus=None):
         self._release_input()
         if self.stack.get_visible_child() == self.launcher:
             self.launcher.prepare_close()
         if self.stack.get_visible_child() == self.cliphist:
             self.cliphist.cancel_pending()
-        self.set_keyboard_mode("none")
+        self.set_keyboard_mode("on-demand")
         self.notch_box.remove_style_class("open")
         self.stack.remove_style_class("open")
 
@@ -675,6 +746,8 @@ class Notch(Window):
         )
         if data.PANEL_THEME != "Notch":
             self.notch_revealer.set_reveal_child(False)
+        if restore_focus:
+            GLib.idle_add(self._restore_focus_return_target, after_focus)
 
     def open_notch(self, widget_name: str):
         if self._visualizer_resume_timeout is not None:
@@ -696,6 +769,7 @@ class Notch(Window):
                     self.close_notch()
                     return
 
+                self._capture_focus_return_target()
                 self._claim_keyboard()
                 self.dashboard.go_to_section("widgets")
                 self.applet_stack.set_visible_child(self.nwconnections)
@@ -710,6 +784,7 @@ class Notch(Window):
                     self.close_notch()
                     return
 
+                self._capture_focus_return_target()
                 self._claim_keyboard()
                 self.dashboard.go_to_section("widgets")
                 self.applet_stack.set_visible_child(self.btdevices)
@@ -724,6 +799,7 @@ class Notch(Window):
                     self.close_notch()
                     return
 
+                self._capture_focus_return_target()
                 self._claim_keyboard()
                 self.dashboard.go_to_section("widgets")
                 self.applet_stack.set_visible_child(self.nhistory)
@@ -793,6 +869,7 @@ class Notch(Window):
             target_widget_on_stack = self.dashboard
             hide_bar_revealers = True
 
+        self._capture_focus_return_target()
         self._claim_keyboard()
         self.stack.set_visible_child(target_widget_on_stack)
 

@@ -15,7 +15,7 @@ from gi.repository import Gdk, Gio, GLib, Gtk
 import config.data as data
 import modules.icons as icons
 from modules.cavalcade import SpectrumRender
-from services.mpris import MprisPlayer, MprisPlayerManager
+from services.mpris import MprisPlayer, get_default_mpris_manager
 from widgets.circle_image import CircleImage
 
 vertical_mode = False
@@ -25,16 +25,18 @@ if data.PANEL_THEME == "Panel" and (
     vertical_mode = True
 
 WALL_EXIST = os.path.exists(os.path.expanduser("~/.current.wall"))
+MAX_ARTWORK_BYTES = 8 * 1024 * 1024
+SUPPORTED_ARTWORK_TYPES = {"image/gif", "image/jpeg", "image/png", "image/webp"}
 
 
 def get_player_icon_markup_by_name(player_name):
     if player_name:
         pn = player_name.lower()
-        if pn == "firefox" or pn == "plasma-browser-integration":
+        if "firefox" in pn or pn.startswith("zen") or pn == "plasma-browser-integration":
             return icons.firefox
-        elif pn == "spotify":
+        elif pn.startswith("spotify"):
             return icons.spotify
-        elif pn in ("chromium", "brave"):
+        elif "chromium" in pn or "brave" in pn:
             return icons.chromium
     return icons.disc
 
@@ -367,7 +369,15 @@ class PlayerBox(Box):
             parsed = urllib.parse.urlparse(arturl)
             suffix = os.path.splitext(parsed.path)[1] or ".png"
             with urllib.request.urlopen(arturl, timeout=10) as response:
-                image_data = response.read()
+                content_type = response.headers.get_content_type()
+                if content_type not in SUPPORTED_ARTWORK_TYPES:
+                    raise ValueError(f"unsupported artwork type: {content_type}")
+                content_length = response.headers.get("Content-Length")
+                if content_length and int(content_length) > MAX_ARTWORK_BYTES:
+                    raise ValueError("artwork response too large")
+                image_data = response.read(MAX_ARTWORK_BYTES + 1)
+                if len(image_data) > MAX_ARTWORK_BYTES:
+                    raise ValueError("artwork response too large")
             temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
             temp_file.write(image_data)
             temp_file.close()
@@ -524,7 +534,7 @@ class Player(Box):
         )
         self.switcher.set_stack(self.player_stack)
         self.switcher.set_halign(Gtk.Align.CENTER)
-        self.mpris_manager = MprisPlayerManager()
+        self.mpris_manager = get_default_mpris_manager()
         players = self.mpris_manager.players
         if players:
             for p in players:
@@ -712,7 +722,7 @@ class PlayerSmall(CenterBox):
 
         self.add(self.mpris_small)
 
-        self.mpris_manager = MprisPlayerManager()
+        self.mpris_manager = get_default_mpris_manager()
         self.mpris_player = None
 
         self.current_index = 0

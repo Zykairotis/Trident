@@ -63,6 +63,13 @@ assert bar._selected_session_name() == "Trading-Z"
 
 bar._build_popover()
 assert bar.popover_box.get_children()[0].get_name() == "agent-popover-scroll"
+row_content = bar.popover_rows[0].get_child()
+details = row_content.get_children()[1]
+assert [child.get_name() for child in details.get_children()] == [
+    "agent-row-output",
+    "agent-row-path",
+]
+assert all(child.get_max_width_chars() == -1 for child in details.get_children())
 
 bar._select_session(1)
 assert "trident" in bar.session_label.get_text().casefold()
@@ -190,6 +197,8 @@ attached = []
 service.attach = lambda session_id: attached.append(session_id)
 assert bar._on_dropdown_key(bar.dropdown, Key(Gdk.KEY_Return)) is True
 assert attached == ["two"]
+assert not bar._popover_open
+bar._on_popover_revealed(bar.popover_revealer, None)
 
 class PrimaryClick:
     button = 1
@@ -199,13 +208,17 @@ class SecondaryClick:
 
 assert bar._on_icon_press(bar.icon_button, SecondaryClick()) is False
 assert bar._on_icon_press(bar.icon_button, PrimaryClick()) is True
-assert not bar._popover_open
-assert bar._on_icon_press(bar.icon_button, PrimaryClick()) is True
 assert bar._popover_open
-
-bar._open_popover()
+assert bar._on_icon_press(bar.icon_button, PrimaryClick()) is True
 assert not bar._popover_open
-assert not bar.popover_revealer.get_reveal_child()
+
+bar._on_popover_revealed(bar.popover_revealer, None)
+bar._open_popover()
+bar._reveal_popover()
+assert bar._on_row_press(bar.popover_rows[0], PrimaryClick(), "one") is True
+assert attached == ["two", "one"]
+assert not bar._popover_open
+
 bar._open_popover()
 assert bar._popover_open
 assert bar.popover_revealer.get_reveal_child()

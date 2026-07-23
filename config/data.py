@@ -84,7 +84,7 @@ if os.path.exists(CONFIG_FILE):
     DOCK_THEME = config.get("dock_theme", "Pills")
     PANEL_THEME = config.get("panel_theme", "Pills")
     UPDATER = config.get("misc_updater", True)
-    OTHERPLAYERS = config.get("misc_otherplayers", False)
+    OTHERPLAYERS = config.get("media_include_browsers", config.get("misc_otherplayers", True))
     debug_ui_env = os.environ.get("TRIDENT_DEBUG_UI")
     DEBUG_UI = (
         debug_ui_env.lower() in {"1", "true", "yes", "on"}
@@ -168,7 +168,7 @@ else:
     DOCK_THEME = "Pills"
     PANEL_THEME = "Notch"
     UPDATER = "misc_updater", True
-    OTHERPLAYERS = "misc_otherplayers", False
+    OTHERPLAYERS = True
     DEBUG_UI = os.environ.get("TRIDENT_DEBUG_UI", "").lower() in {
         "1",
         "true",

@@ -49,8 +49,6 @@ class ClipHistory(Box):
         self.notch = kwargs["notch"]
         self.selected_index = -1
         self._hovered_item_id = None
-        self._paste_target_class = ""
-        self._paste_target_address = ""
         self._last_paste_debug = None
         self._arranger_handler = 0
         self.clipboard_items = []
@@ -69,7 +67,6 @@ class ClipHistory(Box):
             h_expand=True,
             h_align="fill",
             notify_text=self.filter_items,
-            on_activate=lambda entry, *_: self.use_selected_item(),
             on_key_press_event=self.on_search_entry_key_press,
         )
         self.search_entry.props.xalign = 0.5
@@ -160,26 +157,7 @@ class ClipHistory(Box):
             daemon=True,
         ).start()
 
-    def _remember_paste_target(self):
-        """Remember the client beneath the layer surface before pasting."""
-        try:
-            result = subprocess.run(
-                ["hyprctl", "activewindow", "-j"],
-                capture_output=True,
-                check=True,
-                timeout=2,
-            )
-            active_window = json.loads(result.stdout)
-            self._paste_target_class = str(
-                active_window.get("class", "")
-            ).casefold()
-            self._paste_target_address = str(active_window.get("address", ""))
-        except (OSError, ValueError, subprocess.SubprocessError):
-            self._paste_target_class = ""
-            self._paste_target_address = ""
-
     def _load_clipboard_items(self, session_generation):
-        self._remember_paste_target()
         try:
             result = subprocess.run(
                 ["cliphist", "list"],
@@ -521,6 +499,8 @@ class ClipHistory(Box):
 
     def paste_item(self, item_id, paste_into_window: bool = False):
         """Copy selected item to clipboard; optionally Ctrl+V into last active window."""
+        session_generation = self._session_generation
+
         def paste():
             try:
                 result = subprocess.run(
@@ -533,23 +513,47 @@ class ClipHistory(Box):
                     input=result.stdout,
                     check=True
                 )
-                if paste_into_window:
-                    self._paste_into_last_window()
-                else:
-                    GLib.idle_add(self.close)
+                GLib.idle_add(
+                    self._finish_clipboard_action,
+                    paste_into_window,
+                    session_generation,
+                )
             except subprocess.CalledProcessError as e:
                 print(f"Error pasting clipboard item: {e}", file=sys.stderr)
+        Thread(target=paste, daemon=True).start()
+
+    def _finish_clipboard_action(self, paste_into_window, session_generation):
+        if session_generation != self._session_generation or not self._is_open:
             return False
-        GLib.idle_add(paste)
+        self.notch.close_notch(
+            after_focus=self._send_paste_shortcut if paste_into_window else None
+        )
+        return False
 
-    def _paste_into_last_window(self):
-        """Close the panel, return focus, then send Ctrl+V to the last window."""
-        self.close()
+    def _send_paste_shortcut(self, target):
+        if target is None:
+            return
+        terminal_target = target.class_name in TERMINAL_CLASSES
+        modifiers = "CTRL SHIFT" if terminal_target else "CTRL"
+        self._last_paste_debug = {
+            "state": "sendshortcut",
+            "terminal": terminal_target,
+        }
+        if not terminal_target and not target.xwayland:
+            try:
+                reply = self.notch._hyprland_connection.send_command(
+                    f"/dispatch sendshortcut {modifiers},keycode:47,address:{target.address}"
+                )
+                response = reply.reply.decode(errors="replace").strip()
+                if response == "ok":
+                    self._last_paste_debug["state"] = "sendshortcut-finished"
+                    return
+            except Exception:
+                pass
 
-        terminal_target = self._paste_target_class in TERMINAL_CLASSES
         if terminal_target:
             wtype_command = [
-                "wtype", "-M", "ctrl", "-M", "shift", "-k", "v",
+                "wtype", "-s", "20", "-M", "ctrl", "-M", "shift", "-k", "v",
                 "-m", "shift", "-m", "ctrl",
             ]
             ydotool_command = [
@@ -557,82 +561,66 @@ class ClipHistory(Box):
                 "47:0", "42:0", "29:0",
             ]
         else:
-            wtype_command = ["wtype", "-M", "ctrl", "-k", "v", "-m", "ctrl"]
+            wtype_command = [
+                "wtype", "-s", "20", "-M", "ctrl", "-k", "v", "-m", "ctrl"
+            ]
             ydotool_command = [
                 "ydotool", "key", "29:1", "47:1", "47:0", "29:0"
             ]
-        self._last_paste_debug = {
-            "state": "scheduled",
-            "terminal": terminal_target,
-        }
-
         def _do_paste():
             ydotool_environment = os.environ.copy()
-            ydotool_environment.setdefault(
-                "YDOTOOL_SOCKET", "/tmp/.ydotool_socket"
-            )
+            user_socket = f"/run/user/{os.getuid()}/.ydotool_socket"
+            if os.path.exists(user_socket):
+                ydotool_environment["YDOTOOL_SOCKET"] = user_socket
+
+            if terminal_target:
+                try:
+                    result = subprocess.run(
+                        ydotool_command,
+                        capture_output=True,
+                        timeout=2,
+                        env=ydotool_environment,
+                    )
+                    self._last_paste_debug.update(
+                        state="ydotool-finished",
+                        socket=ydotool_environment.get("YDOTOOL_SOCKET"),
+                        returncode=result.returncode,
+                        stderr=result.stderr.decode(errors="replace").strip(),
+                    )
+                    if result.returncode == 0:
+                        return
+                except (FileNotFoundError, subprocess.TimeoutExpired):
+                    pass
+
             try:
                 result = subprocess.run(
-                    ydotool_command,
+                    wtype_command,
                     capture_output=True,
                     timeout=2,
-                    env=ydotool_environment,
                 )
-                self._last_paste_debug = {
-                    "state": "ydotool-finished",
-                    "terminal": terminal_target,
-                    "returncode": result.returncode,
-                    "stderr": result.stderr.decode(errors="replace").strip(),
-                    "socket": ydotool_environment["YDOTOOL_SOCKET"],
-                }
             except (FileNotFoundError, subprocess.TimeoutExpired):
-                result = None
-            except Exception as error:
-                print(
-                    f"[cliphist] ydotool paste failed: {error}", file=sys.stderr
-                )
                 result = None
 
             if result is None or result.returncode != 0:
                 try:
                     result = subprocess.run(
-                        wtype_command,
+                        ydotool_command,
                         capture_output=True,
                         timeout=2,
+                        env=ydotool_environment,
                     )
                     if result.returncode != 0:
                         print(
-                            f"[cliphist] wtype paste failed: "
+                            f"[cliphist] paste fallback failed: "
                             f"{result.stderr.decode(errors='replace').strip()}",
                             file=sys.stderr,
                         )
                 except Exception as error:
                     print(
-                        f"[cliphist] wtype paste failed: {error}",
+                        f"[cliphist] paste fallback failed: {error}",
                         file=sys.stderr,
                     )
-            return False
-
-        # Closing the notch releases its exclusive layer-shell keyboard focus.
-        # Give the compositor a moment to focus the previously active client.
-        def _focus_target():
-            if self._paste_target_address:
-                subprocess.run(
-                    [
-                        "hyprctl",
-                        "dispatch",
-                        "focuswindow",
-                        f"address:{self._paste_target_address}",
-                    ],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    timeout=2,
-                    check=False,
-                )
-            GLib.timeout_add(80, _do_paste)
-            return False
-
-        GLib.timeout_add(500, _focus_target)
+        Thread(target=_do_paste, daemon=True).start()
 
     def delete_item(self, item_id):
         """Delete the selected clipboard item without blocking GTK."""

@@ -18,7 +18,7 @@ from modules.kanban import Kanban
 from modules.mixer import Mixer
 from modules.pins import Pins
 from modules.wallpapers import WallpaperSelector
-from modules.widgets import Widgets
+from modules.widgets import VoidOverview
 from modules.agent_deck import AgentDeckDashboard
 
 
@@ -39,7 +39,7 @@ class Dashboard(Box):
         self.notch = kwargs["notch"]
         self.agent_deck = kwargs.get("agent_deck")
 
-        self.widgets = Widgets(notch=self.notch)
+        self.widgets = VoidOverview(notch=self.notch)
         self.pins = Pins()
         self.kanban = Kanban(notch=self.notch)
         self.wallpapers = WallpaperSelector()
@@ -67,7 +67,7 @@ class Dashboard(Box):
             spacing=8,
         )
 
-        self.stack.add_titled(self.widgets, "widgets", "Widgets")
+        self.stack.add_titled(self.widgets, "widgets", "Void")
         self.stack.add_titled(self.agents, "agents", "Agents")
         self.stack.add_titled(self.pins, "pins", "Pins")
         self.stack.add_titled(self.kanban, "kanban", "Kanban")
@@ -94,7 +94,7 @@ class Dashboard(Box):
 
     def _setup_switcher_icons(self):
         icon_details_map = {
-            "Widgets": {"icon": icons.widgets, "name": "widgets"},
+            "Void": {"icon": icons.widgets, "name": "widgets"},
             "Agents": {"icon": icons.terminal, "name": "agents"},
             "Pins": {"icon": icons.pins, "name": "pins"},
             "Kanban": {"icon": icons.kanban, "name": "kanban"},

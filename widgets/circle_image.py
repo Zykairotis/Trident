@@ -66,7 +66,9 @@ class CircleImage(Gtk.DrawingArea, Widget):
         )
         self._image: GdkPixbuf.Pixbuf | None = None
         if image_file:
-            pix = GdkPixbuf.Pixbuf.new_from_file(image_file)
+            pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(
+                image_file, self.size, self.size, True
+            )
             self._orig_image = pix
             self._image = self._process_image(pix)
         elif pixbuf:
@@ -107,7 +109,9 @@ class CircleImage(Gtk.DrawingArea, Widget):
     def set_image_from_file(self, new_image_file: str):
         if not new_image_file:
             return
-        pixbuf = GdkPixbuf.Pixbuf.new_from_file(new_image_file)
+        pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(
+            new_image_file, self.size, self.size, True
+        )
         self._orig_image = pixbuf
         self._image = self._process_image(pixbuf)
         self.queue_draw()

@@ -169,8 +169,8 @@
 }
 
 #agent-table-row {
-  min-height: 38px;
-  padding: 5px 7px;
+  min-height: 48px;
+  padding: 5px 8px;
   border-radius: 9px;
   background-color: alpha(var(--surface-bright), 0.30);
   border: 1px solid alpha(var(--foreground), 0.06);
@@ -198,19 +198,14 @@
   color: var(--primary);
 }
 
-#agent-row-title {
-  color: var(--foreground);
-  font-size: 12px;
-}
-
 #agent-row-output {
   color: var(--outline);
   font-size: 9px;
 }
 
-#agent-row-tool {
-  color: var(--outline);
-  font-size: 9px;
+#agent-row-path {
+  color: alpha(var(--outline), 0.70);
+  font-size: 8px;
 }
 
 #agent-row-status-dot {
@@ -233,6 +228,44 @@
   color: var(--error);
 }
 
+#agent-row-tool-badge {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 3px;
+  border-radius: 9px;
+  background-color: alpha(var(--shadow), 0.34);
+  border: 1px solid alpha(var(--outline), 0.42);
+}
+
+#agent-row-tool-icon {
+  min-width: 20px;
+  min-height: 20px;
+  opacity: 0.92;
+}
+
+#agent-table-row.status-running #agent-row-tool-badge {
+  background-color: alpha(var(--green), 0.10);
+  border-color: alpha(var(--green), 0.62);
+}
+
+#agent-table-row.status-waiting #agent-row-tool-badge,
+#agent-table-row.status-approval_required #agent-row-tool-badge,
+#agent-table-row.status-rate_limited #agent-row-tool-badge {
+  background-color: alpha(var(--yellow), 0.10);
+  border-color: alpha(var(--yellow), 0.62);
+}
+
+#agent-table-row.status-error #agent-row-tool-badge,
+#agent-table-row.status-stopped #agent-row-tool-badge {
+  background-color: alpha(var(--error), 0.10);
+  border-color: alpha(var(--error), 0.62);
+}
+
+#agent-table-row.status-idle #agent-row-tool-badge {
+  background-color: alpha(var(--primary), 0.08);
+  border-color: alpha(var(--primary), 0.46);
+}
+
 #agent-table-status {
   color: var(--primary);
   font-size: 11px;
@@ -246,21 +279,6 @@
 
 #agent-table-row.status-error #agent-table-status {
   color: var(--error);
-}
-
-#agent-row-action {
-  min-width: 50px;
-  padding: 4px 6px;
-  border-radius: 8px;
-  background-color: alpha(var(--foreground), 0.07);
-  color: var(--foreground);
-  border: 1px solid alpha(var(--foreground), 0.10);
-}
-
-#agent-row-action:hover {
-  background-color: alpha(var(--primary), 0.18);
-  color: var(--primary);
-  border-color: alpha(var(--primary), 0.32);
 }
 
 #agent-deck-dashboard {
@@ -397,8 +415,7 @@
   box-shadow: none;
 }
 
-#agent-session-dropdown.glass-enabled #agent-popover-icon-button,
-#agent-session-dropdown.glass-enabled #agent-row-action {
+#agent-session-dropdown.glass-enabled #agent-popover-icon-button {
   background-color: var(--glass-control-bg);
   border-color: alpha(var(--foreground), 0.10);
   box-shadow: none;
