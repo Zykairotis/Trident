@@ -32,6 +32,32 @@ from .data import (
 from .settings_utils import backup_and_replace, bind_vars, start_config
 
 
+ACTIVE_WINDOW_STYLE_OPTIONS = (
+    ("Capsule", "Classic Capsule", "The original seamless compact notch."),
+    ("Workspace", "Workspace", "Matches the rounded workspace selection."),
+    ("Orbit", "Orbit", "A highlighted circular icon inside a fine ring."),
+    ("Frame", "Frame", "A squared-off pane with a precise accent rail."),
+    ("Arc", "Arc", "An asymmetric curve with a softened icon dock."),
+    (
+        "ArchFlow",
+        "ArchFlow V1",
+        "A separated circle and oval for app, user, and media states.",
+    ),
+    (
+        "ArchFlow V2",
+        "ArchFlow V2",
+        "An overlaid circle flowing into the oval, inspired by the media state.",
+    ),
+)
+
+AGENT_DECK_COUNTER_STYLE_OPTIONS = (
+    ("horizontal", "Horizontal numbers"),
+    ("pills", "Status pills"),
+    ("attention", "Attention only"),
+    ("vertical", "Vertical numbers"),
+)
+
+
 class HyprConfGUI(Window):
     def __init__(self, show_lock_checkbox: bool, show_idle_checkbox: bool, **kwargs):
         super().__init__(
@@ -150,7 +176,6 @@ class HyprConfGUI(Window):
             ("Power Menu", "prefix_power", "suffix_power"),
             ("Reload CSS", "prefix_css", "suffix_css"),
             ("Random Wallpaper", "prefix_randwall", "suffix_randwall"),
-            ("Reload CSS", "prefix_css", "suffix_css"),
             ("Toggle Caffeine", "prefix_caffeine", "suffix_caffeine"),
             ("Open config", "prefix_config", "suffix_config"),
             ("Audio Mixer", "prefix_mixer", "suffix_mixer"),
@@ -159,6 +184,7 @@ class HyprConfGUI(Window):
                 "prefix_restart_inspector",
                 "suffix_restart_inspector",
             ),
+            ("UI Debug Picker", "prefix_ui_debug", "suffix_ui_debug"),
         ]
 
         for i, (label_text, prefix_key, suffix_key) in enumerate(bindings):
@@ -549,6 +575,107 @@ class HyprConfGUI(Window):
         notification_pos_combo_container.add(self.notification_pos_combo)
         layout_grid.attach(notification_pos_combo_container, 1, 8, 3, 1)
 
+        active_window_style_label = Label(
+            label="Center Active-Window Style",
+            h_align="start",
+            v_align="start",
+            tooltip_text=(
+                "Choose the shape of the compact center Trident window title. "
+                "Visual previews apply after Apply & Reload."
+            ),
+        )
+        layout_grid.attach(active_window_style_label, 0, 9, 1, 1)
+        self.active_window_style = bind_vars.get("active_window_style", "Capsule")
+        self.active_window_style_buttons = {}
+        active_window_style_picker = Gtk.FlowBox(
+            selection_mode=Gtk.SelectionMode.NONE,
+            max_children_per_line=3,
+            min_children_per_line=3,
+            column_spacing=6,
+            row_spacing=6,
+        )
+        active_window_style_picker.set_halign(Gtk.Align.START)
+        for style, label, description in ACTIVE_WINDOW_STYLE_OPTIONS:
+            preview_button = Gtk.Button()
+            preview_button.set_relief(Gtk.ReliefStyle.NONE)
+            preview_button.set_tooltip_text(f"{label}: {description}")
+            preview_button.get_style_context().add_class(
+                "active-window-style-choice"
+            )
+
+            preview = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            preview_path = (
+                Path(__file__).resolve().parent.parent
+                / "assets"
+                / "active-window-styles"
+                / f"{style.casefold().replace(' ', '-')}.svg"
+            )
+            preview_image = Gtk.Image.new_from_pixbuf(
+                GdkPixbuf.Pixbuf.new_from_file_at_scale(
+                    str(preview_path), 112, 34, True
+                )
+            )
+            preview.add(preview_image)
+            preview.add(Gtk.Label(label=label))
+            preview_button.add(preview)
+            preview_button.connect(
+                "clicked",
+                lambda _button, selected_style=style: self._select_active_window_style(
+                    selected_style
+                ),
+            )
+            active_window_style_picker.add(preview_button)
+            self.active_window_style_buttons[style] = preview_button
+
+        self._select_active_window_style(self.active_window_style)
+        layout_grid.attach(active_window_style_picker, 1, 9, 3, 1)
+
+        agent_deck_label = Label(
+            label="Agent Deck Session Strip", h_align="start", v_align="center"
+        )
+        layout_grid.attach(agent_deck_label, 0, 10, 1, 1)
+        self.agent_deck_switch = Gtk.Switch(
+            active=bind_vars.get("agent_deck_enabled", True)
+        )
+        agent_deck_switch_box = Gtk.Box(
+            orientation=Gtk.Orientation.HORIZONTAL,
+            halign=Gtk.Align.START,
+            valign=Gtk.Align.CENTER,
+        )
+        agent_deck_switch_box.add(self.agent_deck_switch)
+        layout_grid.attach(agent_deck_switch_box, 1, 10, 1, 1)
+
+        poll_label = Label(
+            label="Agent Refresh (seconds)", h_align="start", v_align="center"
+        )
+        layout_grid.attach(poll_label, 2, 10, 1, 1)
+        self.agent_deck_poll_interval = Gtk.SpinButton.new_with_range(1, 30, 1)
+        self.agent_deck_poll_interval.set_value(
+            bind_vars.get("agent_deck_poll_interval", 3)
+        )
+        layout_grid.attach(self.agent_deck_poll_interval, 3, 10, 1, 1)
+
+        counter_style_label = Label(
+            label="Agent Counter Style",
+            h_align="start",
+            v_align="center",
+            tooltip_text=(
+                "Choose horizontal numbers, colored pills, one attention count, "
+                "or a compact vertical stack. Applies after Apply & Reload."
+            ),
+        )
+        layout_grid.attach(counter_style_label, 0, 11, 1, 1)
+        self.agent_deck_counter_style = Gtk.ComboBoxText()
+        for style_id, style_label in AGENT_DECK_COUNTER_STYLE_OPTIONS:
+            self.agent_deck_counter_style.append(style_id, style_label)
+        counter_style = bind_vars.get("agent_deck_counter_style", "horizontal")
+        if not self.agent_deck_counter_style.set_active_id(counter_style):
+            self.agent_deck_counter_style.set_active_id("horizontal")
+        self.agent_deck_counter_style.set_tooltip_text(
+            "Green is running, amber is waiting, and red is done or error."
+        )
+        layout_grid.attach(self.agent_deck_counter_style, 1, 11, 3, 1)
+
         separator2 = Box(
             style="min-height: 1px; background-color: alpha(@fg_color, 0.2); margin: 5px 0px;",
             h_expand=True,
@@ -628,6 +755,17 @@ class HyprConfGUI(Window):
 
         self._update_panel_position_sensitivity()
         return scrolled_window
+
+    def _select_active_window_style(self, style):
+        """Select a compact-notch style and update its visual preview state."""
+        valid_styles = {option[0] for option in ACTIVE_WINDOW_STYLE_OPTIONS}
+        self.active_window_style = style if style in valid_styles else "Capsule"
+        for option_style, button in self.active_window_style_buttons.items():
+            context = button.get_style_context()
+            if option_style == self.active_window_style:
+                context.add_class("selected")
+            else:
+                context.remove_class("selected")
 
     def _on_panel_theme_changed_for_position_sensitivity(self, combo):
         self._update_panel_position_sensitivity()
@@ -805,6 +943,7 @@ class HyprConfGUI(Window):
         component_display_names = {
             "updater": "Trident Updater",
             "otherplayers": "Other Players (turn on if your player not showing up)",
+            "debug_ui": "UI Debug Mode (widget dropper)",
         }
         num_components = len(component_display_names)
         rows_per_column = (num_components + 2) // 2  # Ceiling division
@@ -833,6 +972,35 @@ class HyprConfGUI(Window):
             components_grid.attach(switch_container, col + 1, row, 1, 1)
 
             self.misc_switches[component_name] = component_switch
+
+        glass_row = rows_per_column
+        glass_label = Label(
+            label="Glass UI / UX",
+            h_align="start",
+            v_align="center",
+            tooltip_text=(
+                "Enable translucent Trident surfaces and Hyprland blur for "
+                "the bar, notch, dashboard, launcher, and popups"
+            ),
+        )
+        components_grid.attach(glass_label, 0, glass_row, 1, 1)
+        glass_switch_container = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        glass_switch_container.set_halign(Gtk.Align.START)
+        glass_switch_container.set_valign(Gtk.Align.CENTER)
+        self.glass_switch = Gtk.Switch(
+            active=bind_vars.get("glass_enabled", True)
+        )
+        glass_switch_container.add(self.glass_switch)
+        components_grid.attach(glass_switch_container, 1, glass_row, 1, 1)
+
+        glass_hint = Label(
+            markup=(
+                "<small>Applies after Save: one glass shell with lighter "
+                "cards and stronger controls</small>"
+            ),
+            h_align="start",
+        )
+        components_grid.attach(glass_hint, 0, glass_row + 1, 4, 1)
         return scrolled_window
 
     def create_system_tab(self):
@@ -1191,6 +1359,18 @@ class HyprConfGUI(Window):
         current_bind_vars_snapshot["panel_theme"] = (
             self.panel_theme_combo.get_active_text()
         )
+        current_bind_vars_snapshot["active_window_style"] = (
+            self.active_window_style
+        )
+        current_bind_vars_snapshot["agent_deck_enabled"] = (
+            self.agent_deck_switch.get_active()
+        )
+        current_bind_vars_snapshot["agent_deck_poll_interval"] = int(
+            self.agent_deck_poll_interval.get_value()
+        )
+        current_bind_vars_snapshot["agent_deck_counter_style"] = (
+            self.agent_deck_counter_style.get_active_id() or "horizontal"
+        )
         current_bind_vars_snapshot[PANEL_POSITION_KEY] = (
             self.panel_position_combo.get_active_text()
         )
@@ -1210,6 +1390,7 @@ class HyprConfGUI(Window):
             )
         for component_name, switch in self.misc_switches.items():
             current_bind_vars_snapshot[f"misc_{component_name}"] = switch.get_active()
+        current_bind_vars_snapshot["glass_enabled"] = self.glass_switch.get_active()
 
         current_bind_vars_snapshot["metrics_visible"] = {
             k: s.get_active() for k, s in self.metrics_switches.items()
@@ -1323,20 +1504,13 @@ class HyprConfGUI(Window):
             )
             hypr_path = os.path.expanduser("~/.config/hypr/hyprland.conf")
             try:
-                from .settings_constants import SOURCE_STRING
-
-                needs_append = True
-                if os.path.exists(hypr_path):
-                    with open(hypr_path, "r") as f:
-                        if SOURCE_STRING.strip() in f.read():
-                            needs_append = False
-                else:
-                    os.makedirs(os.path.dirname(hypr_path), exist_ok=True)
-
-                if needs_append:
-                    with open(hypr_path, "a") as f:
-                        f.write("\n" + SOURCE_STRING)
-                    print(f"Appended source string to {hypr_path}")
+                duplicates_removed = settings_utils.ensure_single_trident_source(
+                    hypr_path
+                )
+                print(
+                    f"Ensured one Trident source in {hypr_path}; "
+                    f"removed {duplicates_removed} duplicate(s)."
+                )
             except Exception as e:
                 print(f"Error updating {hypr_path}: {e}")
             print(
@@ -1352,7 +1526,12 @@ class HyprConfGUI(Window):
             )
             main_py = os.path.expanduser(f"~/.config/{APP_NAME}/main.py")
             kill_cmd = f"killall {APP_NAME}"
-            start_cmd = ["uwsm", "app", "--", "python", main_py]
+            trident_python = os.path.expanduser("~/.venv/bin/python")
+            if not os.path.exists(trident_python):
+                trident_python = os.path.join(
+                    os.path.expanduser(f"~/.config/{APP_NAME}"), ".venv/bin/python"
+                )
+            start_cmd = ["uwsm", "app", "--", trident_python, main_py]
             try:
                 kill_proc = subprocess.Popen(
                     kill_cmd,
@@ -1469,6 +1648,9 @@ class HyprConfGUI(Window):
             self.special_ws_switch.set_active(
                 settings_utils.bind_vars.get("bar_hide_special_workspace", True)
             )
+            self.glass_switch.set_active(
+                settings_utils.bind_vars.get("glass_enabled", True)
+            )
 
             default_theme_val = DEFAULTS.get("bar_theme", "Pills")
             themes = ["Pills", "Dense", "Edge"]
@@ -1491,6 +1673,19 @@ class HyprConfGUI(Window):
                 )
             except ValueError:
                 self.panel_theme_combo.set_active(0)
+
+            self._select_active_window_style(
+                DEFAULTS.get("active_window_style", "Capsule")
+            )
+            self.agent_deck_switch.set_active(
+                DEFAULTS.get("agent_deck_enabled", True)
+            )
+            self.agent_deck_poll_interval.set_value(
+                DEFAULTS.get("agent_deck_poll_interval", 3)
+            )
+            self.agent_deck_counter_style.set_active_id(
+                DEFAULTS.get("agent_deck_counter_style", "horizontal")
+            )
 
             default_panel_position_val = DEFAULTS.get(
                 PANEL_POSITION_KEY, PANEL_POSITION_DEFAULT

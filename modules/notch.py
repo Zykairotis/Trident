@@ -1,12 +1,14 @@
 import json
+from dataclasses import dataclass
 
 from fabric.hyprland.widgets import get_hyprland_connection
-from fabric.utils.helpers import get_desktop_applications
+from fabric.utils.helpers import get_desktop_applications, get_relative_path
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.centerbox import CenterBox
 from fabric.widgets.image import Image
 from fabric.widgets.label import Label
+from fabric.widgets.overlay import Overlay
 from fabric.widgets.revealer import Revealer
 from fabric.widgets.stack import Stack
 from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango
@@ -29,6 +31,15 @@ from widgets.wayland import WaylandWindow as Window
 ACTIVE_TITLE_SPINNERS = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏◐◓◑◒|/-\\"
 ACTIVE_TITLE_MAX_CHARS = 30
 ACTIVE_WINDOW_ICON_SIZE = 20
+
+
+@dataclass(frozen=True)
+class FocusReturnTarget:
+    address: str
+    class_name: str
+    workspace_id: int
+    xwayland: bool
+    generation: int
 
 
 class Notch(Window):
@@ -127,6 +138,7 @@ class Notch(Window):
 
         super().__init__(
             name="notch",
+            title="trident-notch",
             layer="top",
             anchor=anchor_val,
             margin=current_margin_str,
@@ -135,12 +147,15 @@ class Notch(Window):
             visible=True,
             all_visible=True,
         )
+        if data.GLASS_ENABLED:
+            self.add_style_class("glass-enabled")
 
         self._typed_chars_buffer = ""
         self._launcher_transitioning = False
         self._launcher_transition_timeout = None
 
         self.bar = kwargs.get("bar", None)
+        self.agent_deck = kwargs.get("agent_deck")
         self.is_hovered = False
         self._prevent_occlusion = False
         self._occlusion_timer_id = None
@@ -149,13 +164,14 @@ class Notch(Window):
         self._active_title = ""
         self._pending_active_title = ""
         self._active_title_timeout = None
+        self._active_window_reconcile_timeout = None
         self._visualizer_resume_timeout = None
 
         self.icon_resolver = IconResolver()
         self._all_apps = get_desktop_applications()
         self.app_identifiers = self._build_app_identifiers_map()
 
-        self.dashboard = Dashboard(notch=self)
+        self.dashboard = Dashboard(notch=self, agent_deck=self.agent_deck)
         self.nhistory = self.dashboard.widgets.notification_history
 
         self.applet_stack = self.dashboard.widgets.applet_stack
@@ -188,6 +204,7 @@ class Notch(Window):
         )
 
         self._hyprland_connection = get_hyprland_connection()
+        self._occlusion_refresh_id = None
         self.active_window = Button(
             name="hyprland-window",
             label="Desktop",
@@ -195,13 +212,54 @@ class Notch(Window):
             h_align="fill",
         )
 
-        self.active_window_box = CenterBox(
-            name="active-window-box",
-            h_expand=True,
-            h_align="fill",
-            start_children=self.window_icon,
-            center_children=self.active_window,
-            end_children=None,
+        active_window_style = data.ACTIVE_WINDOW_STYLE.casefold().replace(" ", "-")
+        is_archflow = active_window_style in ("archflow", "archflow-v2")
+        is_archflow_v2 = active_window_style == "archflow-v2"
+        self._compact_uses_app_name = is_archflow
+        active_window_start = self.window_icon
+        active_window_end = None
+        if is_archflow:
+            # A Gtk.Box packs a non-expanding child at its leading edge even
+            # when the child requests centered alignment. Let the image own
+            # the pill width so its artwork is centered inside the circle.
+            self.window_icon.set_hexpand(True)
+            active_window_start = Box(
+                name="active-window-icon-pill",
+                h_align="start" if is_archflow_v2 else "center",
+                v_align="center",
+                children=[self.window_icon],
+            )
+
+        if is_archflow_v2:
+            self.active_window_box = Overlay(
+                name="active-window-box",
+                child=self.active_window,
+                overlays=active_window_start,
+                h_expand=True,
+                h_align="fill",
+                v_align="center",
+            )
+        elif active_window_style == "archflow":
+            self.active_window_box = Box(
+                name="active-window-box",
+                orientation="h",
+                spacing=8,
+                h_expand=True,
+                h_align="fill",
+                v_align="center",
+                children=[active_window_start, self.active_window],
+            )
+        else:
+            self.active_window_box = CenterBox(
+                name="active-window-box",
+                h_expand=True,
+                h_align="fill",
+                start_children=active_window_start,
+                center_children=self.active_window,
+                end_children=active_window_end,
+            )
+        self.active_window_box.add_style_class(
+            f"active-window-style-{active_window_style}"
         )
 
         self.active_window_box.connect(
@@ -214,6 +272,19 @@ class Notch(Window):
         self._hyprland_connection.connect(
             "event::activewindow", self._on_active_window_event
         )
+        for event_name in (
+            "workspacev2",
+            "openwindow",
+            "closewindow",
+            "movewindowv2",
+            "fullscreen",
+            "monitoraddedv2",
+            "monitorremoved",
+            "focusedmonv2",
+        ):
+            self._hyprland_connection.connect(
+                f"event::{event_name}", self._queue_occlusion_refresh
+            )
         if not self._hyprland_connection.ready:
             self._hyprland_connection.connect(
                 "event::ready", lambda *_: self._initialize_active_window()
@@ -222,16 +293,73 @@ class Notch(Window):
         self.active_window_label = self.active_window.get_children()[0]
         self.active_window_label.set_hexpand(True)
         self.active_window_label.set_halign(Gtk.Align.FILL)
+        self.active_window_label.set_xalign(0.5)
+        self.active_window_label.set_justify(Gtk.Justification.CENTER)
         self.active_window_label.set_single_line_mode(True)
         self.active_window_label.set_ellipsize(Pango.EllipsizeMode.END)
         # A size request is only a minimum in GTK. Without a natural-width cap,
         # long browser titles can stretch the entire compact notch.
         self.active_window_label.set_max_width_chars(ACTIVE_TITLE_MAX_CHARS)
 
-        self.player_small = PlayerSmall()
+        self.player_small = PlayerSmall(separated=active_window_style == "archflow")
         self.user_label = Label(
             name="compact-user", label=f"{data.USERNAME}@{data.HOSTNAME}"
         )
+        self.user_label.set_hexpand(True)
+        self.user_label.set_halign(Gtk.Align.FILL)
+        self.user_label.set_xalign(0.5)
+        self.user_label.set_justify(Gtk.Justification.CENTER)
+        self.user_compact = self.user_label
+        if is_archflow:
+            self.player_small.add_style_class(
+                f"active-window-style-{active_window_style}"
+            )
+            # Match the workspace group's 276x36 footprint across all three
+            # compact states. The 190px spectrum leaves room for the 36px
+            # icon pill, 8px gap, and media control inside the oval.
+            self.player_small.cavalcade_box.set_size_request(190, 34)
+            self.user_mark = Image(
+                name="compact-user-mark",
+                image_file=get_relative_path(
+                    "../assets/active-window-styles/arch-hand.png"
+                ),
+                size=(28, 28),
+                h_expand=True,
+                h_align="center",
+                v_align="center",
+            )
+            self.user_mark_pill = Box(
+                name="compact-user-mark-pill",
+                h_align="start" if is_archflow_v2 else "center",
+                v_align="center",
+                children=[self.user_mark],
+            )
+            self.user_label_pill = Box(
+                name="compact-user-label-pill",
+                h_expand=True,
+                h_align="fill",
+                v_align="center",
+                children=[self.user_label],
+            )
+            if is_archflow_v2:
+                self.user_compact = Overlay(
+                    name="compact-user-box",
+                    child=self.user_label_pill,
+                    overlays=self.user_mark_pill,
+                    h_expand=True,
+                    h_align="fill",
+                    v_align="center",
+                )
+            else:
+                self.user_compact = Box(
+                    name="compact-user-box",
+                    orientation="h",
+                    spacing=8,
+                    h_expand=True,
+                    h_align="fill",
+                    v_align="center",
+                    children=[self.user_mark_pill, self.user_label_pill],
+                )
 
         self.player_small.mpris_manager.connect(
             "player-appeared",
@@ -248,7 +376,7 @@ class Notch(Window):
             transition_type="slide-up-down",
             transition_duration=100,
             children=[
-                self.user_label,
+                self.user_compact,
                 self.active_window_box,
                 self.player_small,
             ],
@@ -297,6 +425,21 @@ class Notch(Window):
                 self.cliphist,
             ],
         )
+        self.stack.add_style_class("glass-shell")
+        self.stack.add_style_class(
+            f"active-window-style-{active_window_style}"
+        )
+        for page, style_class in (
+            (self.launcher, "glass-launcher"),
+            (self.dashboard, "glass-dashboard"),
+            (self.overview, "glass-overview"),
+            (self.emoji, "glass-emoji"),
+            (self.power, "glass-power"),
+            (self.tools, "glass-toolbox"),
+            (self.tmux, "glass-tmux"),
+            (self.cliphist, "glass-clipboard"),
+        ):
+            page.add_style_class(style_class)
 
         if data.PANEL_THEME == "Panel":
             self.stack.add_style_class("panel")
@@ -307,14 +450,20 @@ class Notch(Window):
         if is_panel_vertical or (
             data.PANEL_POSITION in ["Start", "End"] and data.PANEL_THEME == "Panel"
         ):
-            self.compact.set_size_request(260, 40)
+            self.compact.set_size_request(
+                276 if is_archflow else 260,
+                36 if is_archflow else 40,
+            )
             self.launcher.set_size_request(360, 635)
             self.tmux.set_size_request(320, 635)
             self.cliphist.set_size_request(320, 635)
             self.dashboard.set_size_request(410, 900)
 
         else:
-            self.compact.set_size_request(260, 40)
+            self.compact.set_size_request(
+                276 if is_archflow else 260,
+                36 if is_archflow else 40,
+            )
             self.launcher.set_size_request(500, 380)
             self.tmux.set_size_request(480, 244)
             self.cliphist.set_size_request(480, 244)
@@ -383,6 +532,9 @@ class Notch(Window):
         )
 
         self._is_notch_open = False
+        self._focus_return_target = None
+        self._focus_session_generation = 0
+        self._focus_verify_source_id = None
         self._scrolling = False
 
         self.vert_comp_left = Box(name="vert-comp")
@@ -450,7 +602,7 @@ class Notch(Window):
                 corner.set_visible(False)
 
         if data.PANEL_THEME == "Notch" and data.BAR_POSITION != "Top":
-            GLib.timeout_add(250, self._check_occlusion)
+            self._queue_occlusion_refresh()
         elif data.PANEL_THEME == "Notch":
             self.notch_revealer.set_reveal_child(True)
         else:
@@ -492,10 +644,91 @@ class Notch(Window):
 
         return False
 
-    def close_notch(self):
+    def _capture_input(self):
+        self._release_input()
+        self._hyprland_connection.send_command(
+            "/keyword bind , escape, exec, sh -c \"fabric-cli exec trident 'notch.close_notch()'; hyprctl keyword unbind ', escape'\""
+        )
+        self._hyprland_connection.send_command(
+            "/keyword bindn , mouse:272, exec, sh -c \"fabric-cli exec trident 'notch._release_keyboard()'; hyprctl keyword unbind ', mouse:272'\""
+        )
+
+    def _release_input(self):
+        self._hyprland_connection.send_command("/keyword unbind , escape")
+        self._hyprland_connection.send_command("/keyword unbind , mouse:272")
+
+    def _claim_keyboard(self):
+        self._capture_input()
+        self.set_keyboard_mode("exclusive")
+
+    def _release_keyboard(self):
+        self.set_keyboard_mode("on-demand")
+
+    def _capture_focus_return_target(self):
+        if self._focus_return_target is not None:
+            return
+        if self._focus_verify_source_id is not None:
+            GLib.source_remove(self._focus_verify_source_id)
+            self._focus_verify_source_id = None
+        self._focus_session_generation += 1
+        try:
+            reply = self._hyprland_connection.send_command("j/activewindow").reply
+            client = json.loads(reply.decode())
+            address = client.get("address", "")
+            if not address:
+                return
+            self._focus_return_target = FocusReturnTarget(
+                address=address,
+                class_name=(client.get("class") or "").casefold(),
+                workspace_id=client.get("workspace", {}).get("id", 0),
+                xwayland=bool(client.get("xwayland", False)),
+                generation=self._focus_session_generation,
+            )
+        except (AttributeError, TypeError, ValueError, json.JSONDecodeError):
+            self._focus_return_target = None
+
+    def _restore_focus_return_target(self, after_focus=None):
+        target = self._focus_return_target
+        if target is None:
+            if after_focus:
+                after_focus(None)
+            return
+        if self._focus_verify_source_id is not None:
+            GLib.source_remove(self._focus_verify_source_id)
+            self._focus_verify_source_id = None
+        self._hyprland_connection.send_command(
+            f"/dispatch focuswindow address:{target.address}"
+        )
+        attempts = 0
+
+        def verify():
+            nonlocal attempts
+            attempts += 1
+            if target.generation != self._focus_session_generation:
+                self._focus_verify_source_id = None
+                return False
+            try:
+                reply = self._hyprland_connection.send_command("j/activewindow").reply
+                active = json.loads(reply.decode()).get("address", "")
+            except (AttributeError, TypeError, ValueError, json.JSONDecodeError):
+                active = ""
+            if active == target.address or attempts >= 20:
+                self._focus_verify_source_id = None
+                self._focus_return_target = None
+                if after_focus and active == target.address:
+                    GLib.timeout_add(400, lambda: (after_focus(target), False)[1])
+                return False
+            return True
+
+        self._focus_verify_source_id = GLib.timeout_add(20, verify)
+
+    def close_notch(self, *, restore_focus=True, after_focus=None):
+        self._release_input()
         if self.stack.get_visible_child() == self.launcher:
             self.launcher.prepare_close()
-        self.set_keyboard_mode("none")
+        if self.stack.get_visible_child() == self.cliphist:
+            self.cliphist.cancel_pending()
+        self.set_keyboard_mode("on-demand")
         self.notch_box.remove_style_class("open")
         self.stack.remove_style_class("open")
 
@@ -505,6 +738,7 @@ class Notch(Window):
         self._is_notch_open = False
         self.stack.set_visible_child(self.compact)
         GLib.idle_add(self._flush_active_title)
+        self._schedule_active_window_reconcile()
         if self._visualizer_resume_timeout is not None:
             GLib.source_remove(self._visualizer_resume_timeout)
         self._visualizer_resume_timeout = GLib.timeout_add(
@@ -512,6 +746,8 @@ class Notch(Window):
         )
         if data.PANEL_THEME != "Notch":
             self.notch_revealer.set_reveal_child(False)
+        if restore_focus:
+            GLib.idle_add(self._restore_focus_return_target, after_focus)
 
     def open_notch(self, widget_name: str):
         if self._visualizer_resume_timeout is not None:
@@ -533,7 +769,8 @@ class Notch(Window):
                     self.close_notch()
                     return
 
-                self.set_keyboard_mode("exclusive")
+                self._capture_focus_return_target()
+                self._claim_keyboard()
                 self.dashboard.go_to_section("widgets")
                 self.applet_stack.set_visible_child(self.nwconnections)
                 return
@@ -547,7 +784,8 @@ class Notch(Window):
                     self.close_notch()
                     return
 
-                self.set_keyboard_mode("exclusive")
+                self._capture_focus_return_target()
+                self._claim_keyboard()
                 self.dashboard.go_to_section("widgets")
                 self.applet_stack.set_visible_child(self.btdevices)
                 return
@@ -561,12 +799,14 @@ class Notch(Window):
                     self.close_notch()
                     return
 
-                self.set_keyboard_mode("exclusive")
+                self._capture_focus_return_target()
+                self._claim_keyboard()
                 self.dashboard.go_to_section("widgets")
                 self.applet_stack.set_visible_child(self.nhistory)
                 return
 
         dashboard_sections_map = {
+            "agents": self.dashboard.agents,
             "pins": self.dashboard.pins,
             "kanban": self.dashboard.kanban,
             "wallpapers": self.dashboard.wallpapers,
@@ -629,7 +869,8 @@ class Notch(Window):
             target_widget_on_stack = self.dashboard
             hide_bar_revealers = True
 
-        self.set_keyboard_mode("exclusive")
+        self._capture_focus_return_target()
+        self._claim_keyboard()
         self.stack.set_visible_child(target_widget_on_stack)
 
         if action_on_open:
@@ -790,11 +1031,42 @@ class Notch(Window):
 
     def _on_active_window_event(self, _connection, event):
         if not event.data:
+            self._schedule_active_window_reconcile()
             return
-        window_class = event.data[0]
+        window_class = (event.data[0] or "").strip()
+        if not window_class or window_class.casefold() == "unknown":
+            # Releasing an exclusive layer-shell keyboard grab emits a brief
+            # empty activewindow event even though the original client remains
+            # focused. Keep the last valid compact state until Hyprland settles.
+            self._schedule_active_window_reconcile()
+            return
         window_title = event.data[1] if len(event.data) > 1 else window_class
         class_changed = self.on_active_window_changed(window_class)
-        self._queue_active_title(window_title, immediate=class_changed)
+        display_text = self._active_window_display_text(window_class, window_title)
+        self._queue_active_title(display_text, immediate=class_changed)
+
+    def _schedule_active_window_reconcile(self):
+        """Refresh the real client after transient layer-shell focus events."""
+        if self._active_window_reconcile_timeout is not None:
+            GLib.source_remove(self._active_window_reconcile_timeout)
+        self._active_window_reconcile_timeout = GLib.timeout_add(
+            80, self._reconcile_active_window
+        )
+
+    def _reconcile_active_window(self):
+        self._active_window_reconcile_timeout = None
+        self._initialize_active_window()
+        return False
+
+    def _active_window_display_text(self, window_class, window_title):
+        """Use the application name for ArchFlow and the title elsewhere."""
+        if not self._compact_uses_app_name:
+            return window_title
+        desktop_app = self.find_app(window_class) if window_class else None
+        if desktop_app:
+            return desktop_app.display_name or desktop_app.name or window_class
+        fallback = (window_class or "Desktop").rsplit(".", 1)[-1]
+        return fallback.replace("-", " ").replace("_", " ").title()
 
     def _clean_active_title(self, title):
         title = (title or "").strip()
@@ -829,6 +1101,10 @@ class Notch(Window):
             self.active_window.set_tooltip_text(self._active_title)
         return False
 
+    def _queue_occlusion_refresh(self, *_):
+        if self._occlusion_refresh_id is None:
+            self._occlusion_refresh_id = GLib.timeout_add(50, self._check_occlusion)
+
     def _check_occlusion(self):
         """
         Check if top 40px of the screen is occluded by any window
@@ -838,11 +1114,28 @@ class Notch(Window):
         occlusion_edge = "top"
         occlusion_size = 40
 
-        if not (self.is_hovered or self._is_notch_open or self._prevent_occlusion):
-            is_occluded = check_occlusion((occlusion_edge, occlusion_size))
-            self.notch_revealer.set_reveal_child(not is_occluded)
+        self._occlusion_refresh_id = None
+        if self.is_hovered or self._is_notch_open or self._prevent_occlusion:
+            return False
 
-        return True
+        try:
+            workspace = json.loads(
+                self._hyprland_connection.send_command("j/activeworkspace").reply.decode()
+            )["id"]
+            monitors = json.loads(
+                self._hyprland_connection.send_command("j/monitors").reply.decode()
+            )
+            clients = json.loads(
+                self._hyprland_connection.send_command("j/clients").reply.decode()
+            )
+            is_occluded = check_occlusion(
+                (occlusion_edge, occlusion_size), clients, monitors, workspace
+            )
+            self.notch_revealer.set_reveal_child(not is_occluded)
+        except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+            self.notch_revealer.set_reveal_child(True)
+
+        return False
 
     def _initialize_active_window(self):
         """Perform the single startup query needed before events take over."""
@@ -854,7 +1147,10 @@ class Notch(Window):
             ) or active_window_data.get("class", "")
             window_title = active_window_data.get("title", window_class)
             self.on_active_window_changed(window_class, reveal=False)
-            self._queue_active_title(window_title, immediate=True)
+            self._queue_active_title(
+                self._active_window_display_text(window_class, window_title),
+                immediate=True,
+            )
         except Exception as e:
             print(f"Error initializing active window: {e}")
         return False
@@ -910,7 +1206,7 @@ class Notch(Window):
             self.launcher.search_entry.grab_focus()
             return
 
-        self.set_keyboard_mode("exclusive")
+        self._claim_keyboard()
 
         for style in [
             "launcher",

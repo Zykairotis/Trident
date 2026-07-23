@@ -105,6 +105,7 @@ class MixerSection(Box):
             h_expand=True,
             v_expand=True,
         )
+        self.add_style_class("glass-mixer")
 
         self.title_label = Label(
             name="mixer-section-title",

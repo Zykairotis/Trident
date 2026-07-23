@@ -1,0 +1,737 @@
+/* Trident glass material system.
+ *
+ * Hyprland supplies the backdrop blur. GTK supplies alpha, shape, borders,
+ * and restrained state tints. Every rule is scoped to a glass-enabled Trident
+ * layer window so the Settings toggle cleanly restores the opaque themes.
+ */
+
+.glass-enabled,
+.glass-enabled #notch-wrap,
+.glass-enabled #notch-complete,
+.glass-enabled #notch-revealer,
+.glass-enabled #notch-box,
+.glass-enabled #notch-box #corner {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
+/* Compact title capsule: independent material, no opaque corner wings. */
+.glass-enabled #notch-content {
+  background-color: var(--glass-compact-bg);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.15);
+  box-shadow: none;
+}
+
+/* ArchFlow paints its compact circle and oval separately. */
+.glass-enabled #notch-content.active-window-style-archflow,
+.glass-enabled #notch-content.active-window-style-archflow-v2 {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+}
+
+/* Expanded pages own one larger, lighter shell. */
+.glass-enabled #notch-content.open,
+.glass-enabled #notch-content.open.panel,
+.glass-enabled #notch-content.active-window-style-archflow.open,
+.glass-enabled #notch-content.active-window-style-archflow-v2.open {
+  background-color: var(--glass-shell-bg);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.13);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-card {
+  background-color: var(--glass-card-bg);
+  border: 1px solid alpha(var(--foreground), 0.09);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-control {
+  background-color: var(--glass-control-bg);
+  border: 1px solid alpha(var(--foreground), 0.08);
+  box-shadow: none;
+}
+
+/* Notifications are their own layer surface, so they need the same material
+ * hierarchy as the notch rather than the legacy opaque shadow panel. */
+.glass-enabled #notification-popup,
+.glass-enabled #notification-popup-box,
+.glass-enabled #notification-container-main,
+.glass-enabled #notification-box-internal-container,
+.glass-enabled #notification-stack,
+.glass-enabled #notification-box,
+.glass-enabled #notification-content,
+.glass-enabled #notification-text {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.glass-enabled #notification-stack-box {
+  background-color: var(--glass-shell-bg);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.15);
+  box-shadow: none;
+}
+
+.glass-enabled #notification-box-hist,
+.glass-enabled #notification-history-header,
+.glass-enabled #notif-date-sep {
+  background-color: var(--glass-card-bg);
+  border-color: alpha(var(--foreground), 0.10);
+  box-shadow: none;
+}
+
+.glass-enabled #nav-button,
+.glass-enabled #notif-close-button,
+.glass-enabled #action-button,
+.glass-enabled #nhh-button {
+  background-color: var(--glass-control-bg);
+  border-color: alpha(var(--foreground), 0.10);
+  box-shadow: none;
+}
+
+/* The Stack is the only primary notch surface. Page roots reveal it. */
+.glass-enabled #app-launcher,
+.glass-enabled #power-menu,
+.glass-enabled #toolbox,
+.glass-enabled #dashboard,
+.glass-enabled #tmux-manager,
+.glass-enabled #clip-history,
+.glass-enabled #overview,
+.glass-enabled #emoji,
+.glass-enabled .glass-dashboard,
+.glass-enabled .glass-launcher,
+.glass-enabled .glass-clipboard,
+.glass-enabled .glass-overview,
+.glass-enabled .glass-emoji,
+.glass-enabled .glass-power,
+.glass-enabled .glass-toolbox,
+.glass-enabled .glass-tmux {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
+.glass-enabled #notch-box.panel {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}
+
+.glass-enabled #notch-content.panel,
+.glass-enabled #notch-content.open.panel {
+  border-radius: 36px;
+  box-shadow: none;
+}
+
+/* Dashboard layout stays transparent inside the one expanded shell. */
+.glass-enabled .glass-dashboard #box-1,
+.glass-enabled .glass-dashboard #box-2,
+.glass-enabled .glass-dashboard #box-3,
+.glass-enabled .glass-dashboard #box-x,
+.glass-enabled .glass-dashboard #player,
+.glass-enabled .glass-dashboard #calendar,
+.glass-enabled .glass-dashboard #header {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Only major functional regions get a faint subdivision tint. */
+.glass-enabled .glass-dashboard #metrics,
+.glass-enabled .glass-dashboard #applet-stack,
+.glass-enabled .glass-dashboard #pin-cell-box,
+.glass-enabled .glass-dashboard #kanban-column,
+.glass-enabled .glass-dashboard #mixer-section {
+  background-color: var(--glass-card-bg);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.10);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-dashboard #switcher.stack-switcher > * {
+  background-color: transparent;
+  border: 1px solid transparent;
+}
+
+.glass-enabled .glass-dashboard #switcher.stack-switcher > *:hover,
+.glass-enabled .glass-dashboard #switcher.stack-switcher > *:focus {
+  background-color: alpha(var(--surface-bright), 0.42);
+  border-color: alpha(var(--foreground), 0.08);
+}
+
+.glass-enabled .glass-dashboard #switcher.stack-switcher > *:checked {
+  background-color: var(--glass-control-bg);
+  border-color: alpha(var(--primary), 0.34);
+  box-shadow: none;
+}
+
+/* Pins */
+.glass-enabled .glass-pins #pin-cell-box {
+  border-width: 1px;
+}
+
+/* Kanban: layout root stays clear; columns and notes carry the hierarchy. */
+.glass-enabled .glass-dashboard #kanban {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.glass-enabled .glass-dashboard #kanban-header,
+.glass-enabled .glass-dashboard #column-header-entry,
+.glass-enabled .glass-dashboard #inline-editor {
+  background-color: var(--glass-control-bg);
+  border: 1px solid alpha(var(--foreground), 0.12);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-dashboard #kanban-note {
+  background-color: alpha(var(--surface), 0.24);
+  border: 1px solid alpha(var(--foreground), 0.08);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-dashboard #kanban-btn,
+.glass-enabled .glass-dashboard #kanban-btn-add {
+  background-color: transparent;
+  border: 1px solid transparent;
+}
+
+.glass-enabled .glass-dashboard #kanban-btn:hover,
+.glass-enabled .glass-dashboard #kanban-btn-add:hover {
+  background-color: alpha(var(--surface-bright), 0.22);
+  border-color: alpha(var(--foreground), 0.10);
+}
+
+.glass-enabled .glass-dashboard #kanban-column #scrolled-window,
+.glass-enabled .glass-dashboard .glass-pins #scrolled-window,
+.glass-enabled .glass-dashboard .glass-wallpapers #scrolled-window,
+.glass-enabled .glass-dashboard .glass-mixer #scrolled-window {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Wallpaper controls; thumbnails remain unplated. */
+.glass-enabled .glass-wallpapers #scheme-dropdown,
+.glass-enabled .glass-wallpapers #search-entry-walls,
+.glass-enabled .glass-wallpapers #custom-color-selector-box,
+.glass-enabled .glass-wallpapers #matugen-switcher,
+.glass-enabled .glass-wallpapers #dnd-switch {
+  background-color: var(--glass-control-bg);
+  border: 1px solid alpha(var(--foreground), 0.10);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-wallpapers #wallpaper-icons {
+  background-color: transparent;
+  background-image: none;
+}
+
+/* Mixer controls remain stronger for legibility and state recognition. */
+.glass-enabled .glass-mixer #mixer-section {
+  border-width: 1px;
+}
+
+.glass-enabled .glass-mixer #mixer-section-title,
+.glass-enabled .glass-mixer #control-slider {
+  background-color: var(--glass-control-bg);
+  border: 1px solid alpha(var(--foreground), 0.10);
+}
+
+/* Launcher: these selectors intentionally include #launcher-search-row so
+ * they outrank the two-ID near-black rules in launcher.css. */
+.glass-enabled .glass-launcher #launcher-search-row {
+  background-color: alpha(var(--surface-bright), 0.18);
+  background-image: none;
+  border-color: alpha(var(--foreground), 0.10);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-launcher #launcher-search-row #search-entry,
+.glass-enabled .glass-launcher #launcher-search-row #config-button,
+.glass-enabled .glass-launcher #launcher-search-row #close-button {
+  background-color: alpha(var(--surface), 0.20);
+  background-image: none;
+  border-color: alpha(var(--foreground), 0.10);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-launcher #launcher-search-row #search-entry:focus {
+  background-color: alpha(var(--surface-bright), 0.22);
+  border-color: alpha(var(--primary), 0.34);
+}
+
+.glass-enabled .glass-launcher #launcher-search-row #config-button:hover,
+.glass-enabled .glass-launcher #launcher-search-row #config-button:focus,
+.glass-enabled .glass-launcher #launcher-search-row #close-button:hover,
+.glass-enabled .glass-launcher #launcher-search-row #close-button:focus {
+  background-color: alpha(var(--foreground), 0.14);
+  background-image: none;
+}
+
+.glass-enabled .glass-launcher #launcher-search-row #config-button:active {
+  background-color: alpha(var(--primary), 0.48);
+  background-image: none;
+}
+
+.glass-enabled .glass-launcher #launcher-search-row #close-button:active {
+  background-color: alpha(var(--red-dim), 0.58);
+  background-image: none;
+}
+
+.glass-enabled .glass-launcher #scrolled-window {
+  background-color: transparent;
+  background-image: none;
+  border-color: alpha(var(--foreground), 0.08);
+}
+
+.glass-enabled .glass-launcher #slot-button {
+  background-color: transparent;
+  background-image: none;
+}
+
+.glass-enabled .glass-launcher #slot-button:hover,
+.glass-enabled .glass-launcher #slot-button:focus,
+.glass-enabled .glass-launcher #slot-button:selected,
+.glass-enabled .glass-launcher #slot-button.selected {
+  background-color: alpha(var(--primary), 0.15);
+  background-image: linear-gradient(
+    to right,
+    alpha(var(--primary), 0.18),
+    alpha(var(--surface-bright), 0.20)
+  );
+  border-color: alpha(var(--primary), 0.30);
+}
+
+.glass-enabled .glass-launcher #slot-button:active {
+  background-color: alpha(var(--primary), 0.38);
+  background-image: none;
+}
+
+.glass-enabled .glass-launcher #launcher-empty-state {
+  background-color: alpha(var(--surface-bright), 0.12);
+  background-image: none;
+  border-color: alpha(var(--foreground), 0.07);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-launcher #scrolled-window scrollbar {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
+.glass-enabled .glass-launcher #scrolled-window scrollbar trough {
+  background-color: alpha(var(--surface), 0.16);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.06);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-launcher #scrolled-window scrollbar slider {
+  background-color: alpha(var(--primary), 0.62);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.10);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-launcher #scrolled-window scrollbar slider:hover {
+  background-color: alpha(var(--primary), 0.80);
+}
+
+/* Clipboard selectors are deliberately scoped away from the launcher. */
+.glass-enabled .glass-clipboard #launcher-box,
+.glass-enabled .glass-clipboard #header_box {
+  background-color: transparent;
+  background-image: none;
+}
+
+.glass-enabled .glass-clipboard #search-entry,
+.glass-enabled .glass-clipboard #clear-button,
+.glass-enabled .glass-clipboard #close-button {
+  background-color: var(--glass-control-bg);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.10);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-clipboard #search-entry:focus {
+  background-color: alpha(var(--surface-bright), 0.24);
+  border-color: alpha(var(--primary), 0.34);
+}
+
+.glass-enabled .glass-clipboard #clear-button:hover,
+.glass-enabled .glass-clipboard #clear-button:focus,
+.glass-enabled .glass-clipboard #close-button:hover,
+.glass-enabled .glass-clipboard #close-button:focus {
+  background-color: alpha(var(--foreground), 0.14);
+  background-image: none;
+}
+
+.glass-enabled .glass-clipboard #clear-button:active,
+.glass-enabled .glass-clipboard #close-button:active {
+  background-color: alpha(var(--red-dim), 0.58);
+  background-image: none;
+}
+
+.glass-enabled .glass-clipboard #scrolled-window {
+  background-color: transparent;
+  background-image: none;
+  border-color: alpha(var(--foreground), 0.08);
+}
+
+.glass-enabled .glass-clipboard #slot-button {
+  background-color: transparent;
+  background-image: none;
+}
+
+.glass-enabled .glass-clipboard #slot-button:hover,
+.glass-enabled .glass-clipboard #slot-button:focus,
+.glass-enabled .glass-clipboard #slot-button.selected {
+  background-color: alpha(var(--primary), 0.15);
+  background-image: none;
+  border-color: alpha(var(--primary), 0.28);
+}
+
+.glass-enabled .glass-clipboard #slot-button:active {
+  background-color: alpha(var(--primary), 0.38);
+  background-image: none;
+}
+
+.glass-enabled .glass-clipboard #scrolled-window scrollbar {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
+.glass-enabled .glass-clipboard #scrolled-window scrollbar trough {
+  background-color: alpha(var(--surface), 0.16);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.06);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-clipboard #scrolled-window scrollbar slider {
+  background-color: alpha(var(--primary), 0.62);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.10);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-clipboard #scrolled-window scrollbar slider:hover {
+  background-color: alpha(var(--primary), 0.80);
+}
+
+/* Tmux Manager (Super+Z): keep its header, empty state, session rows, and
+ * scrollbar on the same glass hierarchy as Launcher and Clipboard. */
+.glass-enabled .glass-tmux #tmux-box,
+.glass-enabled .glass-tmux #header_box {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
+.glass-enabled .glass-tmux #session-name-entry,
+.glass-enabled .glass-tmux #new-session-button,
+.glass-enabled .glass-tmux #close-button {
+  background-color: alpha(var(--surface), 0.20);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.10);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-tmux #session-name-entry:focus {
+  background-color: alpha(var(--surface-bright), 0.22);
+  border-color: alpha(var(--primary), 0.34);
+}
+
+.glass-enabled .glass-tmux #new-session-button:hover,
+.glass-enabled .glass-tmux #new-session-button:focus,
+.glass-enabled .glass-tmux #close-button:hover,
+.glass-enabled .glass-tmux #close-button:focus {
+  background-color: alpha(var(--foreground), 0.14);
+  background-image: none;
+}
+
+.glass-enabled .glass-tmux #new-session-button:active {
+  background-color: alpha(var(--primary), 0.48);
+  background-image: none;
+}
+
+.glass-enabled .glass-tmux #close-button:active {
+  background-color: alpha(var(--red-dim), 0.58);
+  background-image: none;
+}
+
+.glass-enabled .glass-tmux #scrolled-window,
+.glass-enabled .glass-tmux #viewport,
+.glass-enabled .glass-tmux #no-tmux-container {
+  background-color: transparent;
+  background-image: none;
+  border-color: alpha(var(--foreground), 0.08);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-tmux #no-tmux {
+  color: alpha(var(--primary), 0.30);
+}
+
+.glass-enabled .glass-tmux #slot-button {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.glass-enabled .glass-tmux #slot-button:hover,
+.glass-enabled .glass-tmux #slot-button:focus,
+.glass-enabled .glass-tmux #slot-button:selected,
+.glass-enabled .glass-tmux #slot-button.selected {
+  background-color: alpha(var(--primary), 0.15);
+  background-image: none;
+  border-color: alpha(var(--primary), 0.28);
+}
+
+.glass-enabled .glass-tmux #slot-button:active {
+  background-color: alpha(var(--primary), 0.38);
+  background-image: none;
+}
+
+.glass-enabled .glass-tmux #scrolled-window scrollbar {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
+.glass-enabled .glass-tmux #scrolled-window scrollbar trough {
+  background-color: alpha(var(--surface), 0.16);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.06);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-tmux #scrolled-window scrollbar slider {
+  background-color: alpha(var(--primary), 0.62);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.10);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-tmux #scrolled-window scrollbar slider:hover {
+  background-color: alpha(var(--primary), 0.80);
+}
+
+/* Pills are independent floating modules, not a full-width glass strip. */
+.glass-enabled #bar-inner.pills {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}
+
+.glass-enabled #bar-inner.pills .glass-module {
+  background-color: var(--glass-module-bg);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.11);
+  box-shadow: none;
+}
+
+/* Dense and Edge own one strip; child modules become transparent. */
+.glass-enabled #bar-inner.dense,
+.glass-enabled #bar-inner.edge,
+.glass-enabled #bar-inner.edge.vertical,
+.glass-enabled #bar-inner.edgecenter.vertical {
+  background-color: var(--glass-shell-bg);
+  background-image: none;
+  border-color: alpha(var(--foreground), 0.14);
+  box-shadow: none;
+}
+
+.glass-enabled #bar-inner.dense .glass-module,
+.glass-enabled #bar-inner.edge .glass-module,
+.glass-enabled #bar-inner.edgecenter .glass-module {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Edge highlights follow the free side of the monitor attachment. */
+.glass-enabled #bar-inner.edge.top {
+  border-color: transparent transparent alpha(var(--foreground), 0.18) transparent;
+}
+
+.glass-enabled #bar-inner.edge.bottom {
+  border-color: alpha(var(--foreground), 0.18) transparent transparent transparent;
+}
+
+.glass-enabled #bar-inner.edge.vertical.left {
+  border-color: transparent alpha(var(--foreground), 0.18) transparent transparent;
+}
+
+.glass-enabled #bar-inner.edge.vertical.right {
+  border-color: transparent transparent transparent alpha(var(--foreground), 0.18);
+}
+
+/* Menus and tooltips use a stronger material for text readability. */
+.glass-enabled menu,
+.glass-enabled tooltip {
+  background-color: var(--glass-popup-bg);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.14);
+  box-shadow: none;
+}
+
+.glass-enabled menu > menuitem:hover {
+  background-color: alpha(var(--primary), 0.72);
+}
+
+/* Tray menus are separate GTK popup toplevels, outside Bar ancestry. */
+#system-tray-menu.glass-popup {
+  background-color: var(--glass-popup-bg);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.14);
+  box-shadow: none;
+}
+
+#system-tray-menu.glass-popup > menuitem:hover {
+  background-color: alpha(var(--primary), 0.72);
+}
+
+/* Dashboard controls reveal the notch's compositor blur through translucent
+ * fills. GTK children do not receive independent backdrop-blur passes. */
+.glass-enabled .glass-dashboard #night-mode-button,
+.glass-enabled .glass-dashboard #caffeine-button,
+.glass-enabled .glass-dashboard #network-status-button,
+.glass-enabled .glass-dashboard #network-menu-button,
+.glass-enabled .glass-dashboard #bluetooth-status-button,
+.glass-enabled .glass-dashboard #bluetooth-menu-button {
+  background-color: alpha(var(--primary), 0.55);
+  background-image: none;
+  border-color: alpha(var(--foreground), 0.10);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-dashboard #night-mode-button.disabled,
+.glass-enabled .glass-dashboard #caffeine-button.disabled,
+.glass-enabled .glass-dashboard #network-status-button.disabled,
+.glass-enabled .glass-dashboard #network-menu-button.disabled,
+.glass-enabled .glass-dashboard #bluetooth-status-button.disabled,
+.glass-enabled .glass-dashboard #bluetooth-menu-button.disabled {
+  background-color: alpha(var(--surface-bright), 0.22);
+  background-image: none;
+  border-color: alpha(var(--foreground), 0.08);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-dashboard #night-mode-button:hover,
+.glass-enabled .glass-dashboard #caffeine-button:hover,
+.glass-enabled .glass-dashboard #network-status-button:hover,
+.glass-enabled .glass-dashboard #network-menu-button:hover,
+.glass-enabled .glass-dashboard #bluetooth-status-button:hover,
+.glass-enabled .glass-dashboard #bluetooth-menu-button:hover {
+  background-color: alpha(var(--primary), 0.68);
+  background-image: none;
+}
+
+.glass-enabled .glass-dashboard #night-mode-button.disabled:hover,
+.glass-enabled .glass-dashboard #caffeine-button.disabled:hover,
+.glass-enabled .glass-dashboard #network-status-button.disabled:hover,
+.glass-enabled .glass-dashboard #network-menu-button.disabled:hover,
+.glass-enabled .glass-dashboard #bluetooth-status-button.disabled:hover,
+.glass-enabled .glass-dashboard #bluetooth-menu-button.disabled:hover {
+  background-color: alpha(var(--foreground), 0.16);
+}
+
+.glass-enabled .glass-dashboard #network-menu-button,
+.glass-enabled .glass-dashboard #bluetooth-menu-button,
+.glass-enabled .glass-dashboard #network-menu-button.disabled,
+.glass-enabled .glass-dashboard #bluetooth-menu-button.disabled {
+  border-left: 1px solid alpha(var(--foreground), 0.12);
+}
+
+/* Notification, Bluetooth, network, and generic Dashboard scrollbars keep a
+ * quiet track and a stronger thumb without covering the glass material. */
+.glass-enabled .glass-dashboard #notification-history scrollbar,
+.glass-enabled .glass-dashboard #scrolled-window scrollbar,
+.glass-enabled .glass-dashboard #bluetooth-devices scrollbar,
+.glass-enabled .glass-dashboard #network-ap-scrolled-window scrollbar {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
+.glass-enabled .glass-dashboard #notification-history scrollbar trough,
+.glass-enabled .glass-dashboard #scrolled-window scrollbar trough,
+.glass-enabled .glass-dashboard #bluetooth-devices scrollbar trough,
+.glass-enabled .glass-dashboard #network-ap-scrolled-window scrollbar trough {
+  background-color: alpha(var(--surface), 0.16);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.06);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-dashboard #notification-history scrollbar slider,
+.glass-enabled .glass-dashboard #scrolled-window scrollbar slider,
+.glass-enabled .glass-dashboard #bluetooth-devices scrollbar slider,
+.glass-enabled .glass-dashboard #network-ap-scrolled-window scrollbar slider {
+  background-color: alpha(var(--primary), 0.62);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.10);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-dashboard #notification-history scrollbar slider:hover,
+.glass-enabled .glass-dashboard #scrolled-window scrollbar slider:hover,
+.glass-enabled .glass-dashboard #bluetooth-devices scrollbar slider:hover,
+.glass-enabled .glass-dashboard #network-ap-scrolled-window scrollbar slider:hover {
+  background-color: alpha(var(--primary), 0.80);
+}
+
+/* Scale internals need their own overrides; styling only the outer widget
+ * leaves GTK's trough, highlight, and thumb opaque. */
+.glass-enabled .glass-dashboard #control-slider {
+  background-color: alpha(var(--surface-bright), 0.18);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.07);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-dashboard #control-slider trough {
+  background-color: alpha(var(--surface), 0.14);
+  background-image: none;
+  box-shadow: none;
+}
+
+.glass-enabled .glass-dashboard #control-slider trough highlight {
+  background-color: alpha(var(--primary), 0.68);
+  background-image: none;
+  box-shadow: none;
+}
+
+.glass-enabled .glass-dashboard #control-slider slider {
+  background-color: alpha(var(--primary), 0.82);
+  background-image: none;
+  border: 1px solid alpha(var(--foreground), 0.14);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-dashboard #control-slider slider:hover {
+  background-color: alpha(var(--primary), 0.92);
+  box-shadow: none;
+}
+
+.glass-enabled .glass-dashboard #control-slider.muted trough highlight,
+.glass-enabled .glass-dashboard #control-slider.muted slider {
+  background-color: alpha(var(--surface-bright), 0.46);
+  box-shadow: none;
+}

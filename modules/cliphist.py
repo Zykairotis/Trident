@@ -1,10 +1,11 @@
+import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+from threading import Thread
 
-from fabric.utils import idle_add, remove_handler
 from fabric.utils.helpers import get_relative_path
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
@@ -12,9 +13,24 @@ from fabric.widgets.entry import Entry
 from fabric.widgets.image import Image
 from fabric.widgets.label import Label
 from fabric.widgets.scrolledwindow import ScrolledWindow
-from gi.repository import Gdk, GdkPixbuf, GLib
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 
 import modules.icons as icons
+
+DISPLAY_LIMIT = 50
+BATCH_SIZE = 10
+TERMINAL_CLASSES = {
+    "alacritty",
+    "com.mitchellh.ghostty",
+    "foot",
+    "kitty",
+    "org.wezfurlong.wezterm",
+    "org.wezfurlong.wezterm-gui",
+    "rio",
+    "terminator",
+    "wezterm",
+    "xterm",
+}
 
 
 class ClipHistory(Box):
@@ -25,16 +41,24 @@ class ClipHistory(Box):
             all_visible=False,
             **kwargs,
         )
+        self.add_style_class("glass-clipboard")
 
         self.tmp_dir = tempfile.mkdtemp(prefix="cliphist-")
         self.image_cache = {}
         
         self.notch = kwargs["notch"]
         self.selected_index = -1
+        self._hovered_item_id = None
+        self._last_paste_debug = None
         self._arranger_handler = 0
         self.clipboard_items = []
+        self._displayed_items = []
         self._loading = False
         self._pending_updates = False
+        self._is_open = False
+        self._session_generation = 0
+        self._render_generation = 0
+        self._render_complete = False
 
         self.viewport = Box(name="viewport", spacing=4, orientation="v")
         self.search_entry = Entry(
@@ -43,7 +67,6 @@ class ClipHistory(Box):
             h_expand=True,
             h_align="fill",
             notify_text=self.filter_items,
-            on_activate=lambda entry, *_: self.use_selected_item(),
             on_key_press_event=self.on_search_entry_key_press,
         )
         self.search_entry.props.xalign = 0.5
@@ -96,56 +119,108 @@ class ClipHistory(Box):
 
     def close(self):
         """Close the clipboard history panel"""
-        self.viewport.children = []
-        self.selected_index = -1
         self.notch.close_notch()
+
+    def cancel_pending(self):
+        """Invalidate all hidden-panel work without touching cliphist storage."""
+        self._is_open = False
+        self._session_generation += 1
+        self._render_generation += 1
+        self._loading = False
+        self._pending_updates = False
+        self.selected_index = -1
+        self._hovered_item_id = None
+        self._cancel_arranger()
+        return False
+
+    def _cancel_arranger(self):
+        if not self._arranger_handler:
+            return
+        try:
+            GLib.source_remove(self._arranger_handler)
+        except GLib.Error:
+            pass
+        self._arranger_handler = 0
 
     def open(self):
         """Open the clipboard history panel and load items"""
-        if self._loading:
-            return
+        self.cancel_pending()
+        self._is_open = True
         self._loading = True
         self.search_entry.set_text("")
         self.search_entry.grab_focus()
+        session_generation = self._session_generation
 
-        GLib.idle_add(self._load_clipboard_items_thread)
+        Thread(
+            target=self._load_clipboard_items,
+            args=(session_generation,),
+            daemon=True,
+        ).start()
 
-    def _load_clipboard_items_thread(self):
-        """Worker for loading clipboard items, now runs in main loop via idle_add"""
+    def _load_clipboard_items(self, session_generation):
         try:
             result = subprocess.run(
-                ["cliphist", "list"], 
-                capture_output=True, 
-                check=True
+                ["cliphist", "list"],
+                capture_output=True,
+                check=True,
             )
-            # Decode stdout with error handling
-            stdout_str = result.stdout.decode('utf-8', errors='replace')
-            lines = stdout_str.strip().split('\n')
-            new_items = []
-            for line in lines:
-                if not line or "<meta http-equiv" in line:
-                    continue
-                new_items.append(line)
-            self._update_items(new_items)
-        except subprocess.CalledProcessError as e:
-            print(f"Error loading clipboard history: {e}", file=sys.stderr)
-        except Exception as e:
-            print(f"Unexpected error: {e}", file=sys.stderr)
-        finally:
-            self._loading = False
-            if self._pending_updates:
-                self._pending_updates = False
-                GLib.idle_add(self._load_clipboard_items_thread)
+            # `cliphist list` is newest-first. Keep the full database intact,
+            # but expose only the newest entries to Trident's widget tree.
+            items = [
+                line
+                for line in result.stdout.decode("utf-8", errors="replace").splitlines()
+                if "<meta http-equiv" not in line
+            ][:DISPLAY_LIMIT]
+            GLib.idle_add(
+                self._finish_loading_clipboard_items, items, session_generation
+            )
+        except subprocess.CalledProcessError as error:
+            print(f"Error loading clipboard history: {error}", file=sys.stderr)
+            GLib.idle_add(
+                self._finish_loading_clipboard_items, None, session_generation
+            )
+        except Exception as error:
+            print(f"Unexpected error: {error}", file=sys.stderr)
+            GLib.idle_add(
+                self._finish_loading_clipboard_items, None, session_generation
+            )
+
+    def _finish_loading_clipboard_items(self, items, session_generation):
+        if (
+            not self._is_open
+            or session_generation != self._session_generation
+        ):
+            return False
+        if items is not None:
+            self._update_items(items)
+        self._loading = False
+        if self._pending_updates:
+            self._pending_updates = False
+            self.open()
         return False
 
     def _update_items(self, new_items):
         """Update the items list from main thread"""
+        if (
+            new_items == self.clipboard_items
+            and self._render_complete
+            and self.viewport.get_children()
+        ):
+            self._displayed_items = list(new_items)
+            self.selected_index = -1
+            return
         self.clipboard_items = new_items
         self.display_clipboard_items()
 
     def display_clipboard_items(self, filter_text=""):
         """Display clipboard items in the viewport"""
-        remove_handler(self._arranger_handler) if self._arranger_handler else None
+        if not self._is_open:
+            return
+        self._cancel_arranger()
+        self._render_generation += 1
+        render_generation = self._render_generation
+        session_generation = self._session_generation
+        self._render_complete = False
         self.viewport.children = []
         self.selected_index = -1
         
@@ -156,6 +231,7 @@ class ClipHistory(Box):
             content = item.split('\t', 1)[1] if '\t' in item else item
             if filter_text.lower() in content.lower():
                 filtered_items.append(item)
+        self._displayed_items = filtered_items
         
 
         if not filtered_items:
@@ -179,28 +255,64 @@ class ClipHistory(Box):
             
             container.add(label)
             self.viewport.add(container)
+            self._render_complete = True
             return
             
 
-        self._display_items_batch(filtered_items, 0, 10)
+        self._display_items_batch(
+            filtered_items,
+            0,
+            BATCH_SIZE,
+            session_generation,
+            render_generation,
+        )
 
-    def _display_items_batch(self, items, start, batch_size):
+    def _display_items_batch(
+        self,
+        items,
+        start,
+        batch_size,
+        session_generation,
+        render_generation,
+    ):
         """Display items in batches to keep UI responsive"""
+        self._arranger_handler = 0
+        if (
+            not self._is_open
+            or session_generation != self._session_generation
+            or render_generation != self._render_generation
+        ):
+            return False
         end = min(start + batch_size, len(items))
         
         for i in range(start, end):
             item = items[i]
-            self.viewport.add(self.create_clipboard_item(item))
+            self.viewport.add(
+                self.create_clipboard_item(
+                    item, session_generation, render_generation
+                )
+            )
         
 
         if end < len(items):
-            GLib.idle_add(self._display_items_batch, items, end, batch_size)
+            self._arranger_handler = GLib.idle_add(
+                self._display_items_batch,
+                items,
+                end,
+                batch_size,
+                session_generation,
+                render_generation,
+            )
         else:
+            self._render_complete = True
 
             if self.search_entry.get_text() and self.viewport.get_children():
                 self.update_selection(0)
+        return False
 
-    def create_clipboard_item(self, item):
+    def create_clipboard_item(
+        self, item, session_generation, render_generation
+    ):
         """Create a button for a clipboard item"""
 
         parts = item.split('\t', 1)
@@ -235,55 +347,107 @@ class ClipHistory(Box):
                         ),
                     ],
                 ),
-                tooltip_text="Image in clipboard",
+                tooltip_text="Image · Shift+click / Shift+Enter: paste",
                 on_clicked=lambda *_, id=item_id: self.paste_item(id),
             )
 
-            self._load_image_preview_async(item_id, button)
+            self._load_image_preview_async(
+                item_id, button, session_generation, render_generation
+            )
         else:
 
             button = self.create_text_item_button(item_id, display_text)
         
 
         button.connect("key-press-event", lambda widget, event, id=item_id: self.on_item_key_press(widget, event, id))
+        button.connect(
+            "button-press-event",
+            lambda widget, event, id=item_id: self.on_item_button_press(
+                widget, event, id
+            ),
+        )
+        button.connect(
+            "enter-notify-event",
+            lambda widget, event, id=item_id: self.on_item_pointer_enter(
+                widget, event, id
+            ),
+        )
+        button.connect("leave-notify-event", self.on_item_pointer_leave)
         
 
         button.set_can_focus(True)
-        button.add_events(Gdk.EventMask.KEY_PRESS_MASK)
+        button.add_events(
+            Gdk.EventMask.KEY_PRESS_MASK
+            | Gdk.EventMask.BUTTON_PRESS_MASK
+            | Gdk.EventMask.ENTER_NOTIFY_MASK
+            | Gdk.EventMask.LEAVE_NOTIFY_MASK
+        )
             
         return button
 
-    def _load_image_preview_async(self, item_id, button):
-        """Load image preview using GLib.idle_add instead of threads"""
+    def _load_image_preview_async(
+        self, item_id, button, session_generation, render_generation
+    ):
         def load_image():
             try:
-                if item_id in self.image_cache:
-                    pixbuf = self.image_cache[item_id]
-                else:
-                    result = subprocess.run(
-                        ["cliphist", "decode", item_id],
-                        capture_output=True,
-                        check=True
-                    )
-                    loader = GdkPixbuf.PixbufLoader()
-                    loader.write(result.stdout)
-                    loader.close()
-                    pixbuf = loader.get_pixbuf()
-                    width, height = pixbuf.get_width(), pixbuf.get_height()
-                    max_size = 72
-                    if width > height:
-                        new_width = max_size
-                        new_height = int(height * (max_size / width))
-                    else:
-                        new_height = max_size
-                        new_width = int(width * (max_size / height))
-                    pixbuf = pixbuf.scale_simple(new_width, new_height, GdkPixbuf.InterpType.BILINEAR)
-                    self.image_cache[item_id] = pixbuf
-                self._update_image_button(button, pixbuf)
-            except Exception as e:
-                print(f"Error loading image preview: {e}", file=sys.stderr)
+                result = subprocess.run(
+                    ["cliphist", "decode", item_id],
+                    capture_output=True,
+                    check=True,
+                )
+                GLib.idle_add(
+                    self._set_image_preview,
+                    item_id,
+                    button,
+                    result.stdout,
+                    session_generation,
+                    render_generation,
+                )
+            except subprocess.CalledProcessError as error:
+                print(f"Error loading image preview: {error}", file=sys.stderr)
+
+        if (
+            item_id in self.image_cache
+            and self._is_open
+            and session_generation == self._session_generation
+            and render_generation == self._render_generation
+        ):
+            self._update_image_button(button, self.image_cache[item_id])
+        else:
+            Thread(target=load_image, daemon=True).start()
+
+    def _set_image_preview(
+        self,
+        item_id,
+        button,
+        image_data,
+        session_generation,
+        render_generation,
+    ):
+        if (
+            not self._is_open
+            or session_generation != self._session_generation
+            or render_generation != self._render_generation
+            or button.get_parent() is None
+        ):
             return False
-        GLib.idle_add(load_image)
+        try:
+            loader = GdkPixbuf.PixbufLoader()
+            loader.write(image_data)
+            loader.close()
+            pixbuf = loader.get_pixbuf()
+            width, height = pixbuf.get_width(), pixbuf.get_height()
+            max_size = 72
+            if width > height:
+                new_width, new_height = max_size, int(height * max_size / width)
+            else:
+                new_width, new_height = int(width * max_size / height), max_size
+            pixbuf = pixbuf.scale_simple(new_width, new_height, GdkPixbuf.InterpType.BILINEAR)
+            self.image_cache[item_id] = pixbuf
+            self._update_image_button(button, pixbuf)
+        except Exception as error:
+            print(f"Error loading image preview: {error}", file=sys.stderr)
+        return False
 
     def _update_image_button(self, button, pixbuf):
         """Update the button with the loaded image preview"""
@@ -317,7 +481,7 @@ class ClipHistory(Box):
                     ),
                 ],
             ),
-            tooltip_text=display_text,
+            tooltip_text=f"{display_text}\nShift+click / Shift+Enter: paste",
             on_clicked=lambda *_: self.paste_item(item_id),
         )
 
@@ -333,8 +497,10 @@ class ClipHistory(Box):
             "binary" in content.lower() and any(ext in content.lower() for ext in ["jpg", "jpeg", "png", "bmp", "gif"])
         )
 
-    def paste_item(self, item_id):
-        """Copy the selected item to the clipboard and close (GLib.idle_add)"""
+    def paste_item(self, item_id, paste_into_window: bool = False):
+        """Copy selected item to clipboard; optionally Ctrl+V into last active window."""
+        session_generation = self._session_generation
+
         def paste():
             try:
                 result = subprocess.run(
@@ -347,44 +513,148 @@ class ClipHistory(Box):
                     input=result.stdout,
                     check=True
                 )
-                GLib.idle_add(self.close)
+                GLib.idle_add(
+                    self._finish_clipboard_action,
+                    paste_into_window,
+                    session_generation,
+                )
             except subprocess.CalledProcessError as e:
                 print(f"Error pasting clipboard item: {e}", file=sys.stderr)
+        Thread(target=paste, daemon=True).start()
+
+    def _finish_clipboard_action(self, paste_into_window, session_generation):
+        if session_generation != self._session_generation or not self._is_open:
             return False
-        GLib.idle_add(paste)
+        self.notch.close_notch(
+            after_focus=self._send_paste_shortcut if paste_into_window else None
+        )
+        return False
+
+    def _send_paste_shortcut(self, target):
+        if target is None:
+            return
+        terminal_target = target.class_name in TERMINAL_CLASSES
+        modifiers = "CTRL SHIFT" if terminal_target else "CTRL"
+        self._last_paste_debug = {
+            "state": "sendshortcut",
+            "terminal": terminal_target,
+        }
+        if not terminal_target and not target.xwayland:
+            try:
+                reply = self.notch._hyprland_connection.send_command(
+                    f"/dispatch sendshortcut {modifiers},keycode:47,address:{target.address}"
+                )
+                response = reply.reply.decode(errors="replace").strip()
+                if response == "ok":
+                    self._last_paste_debug["state"] = "sendshortcut-finished"
+                    return
+            except Exception:
+                pass
+
+        if terminal_target:
+            wtype_command = [
+                "wtype", "-s", "20", "-M", "ctrl", "-M", "shift", "-k", "v",
+                "-m", "shift", "-m", "ctrl",
+            ]
+            ydotool_command = [
+                "ydotool", "key", "29:1", "42:1", "47:1",
+                "47:0", "42:0", "29:0",
+            ]
+        else:
+            wtype_command = [
+                "wtype", "-s", "20", "-M", "ctrl", "-k", "v", "-m", "ctrl"
+            ]
+            ydotool_command = [
+                "ydotool", "key", "29:1", "47:1", "47:0", "29:0"
+            ]
+        def _do_paste():
+            ydotool_environment = os.environ.copy()
+            user_socket = f"/run/user/{os.getuid()}/.ydotool_socket"
+            if os.path.exists(user_socket):
+                ydotool_environment["YDOTOOL_SOCKET"] = user_socket
+
+            if terminal_target:
+                try:
+                    result = subprocess.run(
+                        ydotool_command,
+                        capture_output=True,
+                        timeout=2,
+                        env=ydotool_environment,
+                    )
+                    self._last_paste_debug.update(
+                        state="ydotool-finished",
+                        socket=ydotool_environment.get("YDOTOOL_SOCKET"),
+                        returncode=result.returncode,
+                        stderr=result.stderr.decode(errors="replace").strip(),
+                    )
+                    if result.returncode == 0:
+                        return
+                except (FileNotFoundError, subprocess.TimeoutExpired):
+                    pass
+
+            try:
+                result = subprocess.run(
+                    wtype_command,
+                    capture_output=True,
+                    timeout=2,
+                )
+            except (FileNotFoundError, subprocess.TimeoutExpired):
+                result = None
+
+            if result is None or result.returncode != 0:
+                try:
+                    result = subprocess.run(
+                        ydotool_command,
+                        capture_output=True,
+                        timeout=2,
+                        env=ydotool_environment,
+                    )
+                    if result.returncode != 0:
+                        print(
+                            f"[cliphist] paste fallback failed: "
+                            f"{result.stderr.decode(errors='replace').strip()}",
+                            file=sys.stderr,
+                        )
+                except Exception as error:
+                    print(
+                        f"[cliphist] paste fallback failed: {error}",
+                        file=sys.stderr,
+                    )
+        Thread(target=_do_paste, daemon=True).start()
 
     def delete_item(self, item_id):
-        """Delete the selected clipboard item (GLib.idle_add)"""
+        """Delete the selected clipboard item without blocking GTK."""
         def delete():
             try:
                 subprocess.run(
                     ["cliphist", "delete", item_id],
                     check=True
                 )
-                self._pending_updates = True
-                if not self._loading:
-                    GLib.idle_add(self._load_clipboard_items_thread)
+                GLib.idle_add(self._refresh_after_mutation)
             except subprocess.CalledProcessError as e:
                 print(f"Error deleting clipboard item: {e}", file=sys.stderr)
-            return False
-        GLib.idle_add(delete)
+        Thread(target=delete, daemon=True).start()
 
     def clear_history(self):
-        """Clear all clipboard history (GLib.idle_add)"""
+        """Clear all clipboard history without blocking GTK."""
         def clear():
             try:
                 subprocess.run(["cliphist", "wipe"], check=True)
-                self._pending_updates = True
-                if not self._loading:
-                    GLib.idle_add(self._load_clipboard_items_thread)
+                GLib.idle_add(self._refresh_after_mutation)
             except subprocess.CalledProcessError as e:
                 print(f"Error clearing clipboard history: {e}", file=sys.stderr)
-            return False
-        GLib.idle_add(clear)
+        Thread(target=clear, daemon=True).start()
+
+    def _refresh_after_mutation(self):
+        self._pending_updates = True
+        if not self._loading and self._is_open:
+            self.open()
+        return False
 
     def filter_items(self, entry, *_):
         """Filter clipboard items based on search text"""
-        self.display_clipboard_items(entry.get_text())
+        if self._is_open:
+            self.display_clipboard_items(entry.get_text())
 
     def on_search_entry_key_press(self, widget, event):
         """Handle key presses in the search entry"""
@@ -395,7 +665,12 @@ class ClipHistory(Box):
             self.move_selection(-1)
             return True
         elif event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
-            self.use_selected_item()
+            paste_into_window = bool(event.state & Gdk.ModifierType.SHIFT_MASK)
+            hovered_item_id = self._get_hovered_item_id()
+            if paste_into_window and hovered_item_id is not None:
+                self.paste_item(hovered_item_id, paste_into_window=True)
+            else:
+                self.use_selected_item(paste_into_window=paste_into_window)
             return True
         elif event.keyval == Gdk.KEY_Delete:
             self.delete_selected_item()
@@ -404,6 +679,41 @@ class ClipHistory(Box):
             self.close()
             return True
         return False
+
+    def _get_hovered_item_id(self):
+        """Resolve the history row currently under the pointer.
+
+        GtkButton does not consistently emit enter-notify-event when its child
+        widgets own the pointer crossing. Prefer PRELIGHT when available, then
+        compare the Wayland-surface pointer coordinates with each row directly.
+        """
+        buttons = self.viewport.get_children()
+        for index, button in enumerate(buttons):
+            if button.get_state_flags() & Gtk.StateFlags.PRELIGHT:
+                return self._select_pointer_item(index)
+
+        try:
+            pointer = self.get_display().get_default_seat().get_pointer()
+            _screen, pointer_x, pointer_y = pointer.get_position()
+            for index, button in enumerate(buttons):
+                coordinates = button.translate_coordinates(self.notch, 0, 0)
+                row_x, row_y = coordinates[-2:]
+                if (
+                    row_x <= pointer_x < row_x + button.get_allocated_width()
+                    and row_y <= pointer_y < row_y + button.get_allocated_height()
+                ):
+                    return self._select_pointer_item(index)
+        except (AttributeError, TypeError, ValueError):
+            pass
+        return self._hovered_item_id
+
+    def _select_pointer_item(self, index):
+        if index >= len(self._displayed_items):
+            return None
+        item_id = self._displayed_items[index].split("\t", 1)[0]
+        self._hovered_item_id = item_id
+        self.update_selection(index)
+        return item_id
 
     def update_selection(self, new_index):
         """Update the selected item in the viewport"""
@@ -440,7 +750,14 @@ class ClipHistory(Box):
 
     def scroll_to_selected(self, button):
         """Scroll to ensure the selected item is visible"""
+        session_generation = self._session_generation
+
         def scroll():
+            if (
+                not self._is_open
+                or session_generation != self._session_generation
+            ):
+                return False
             adj = self.scrolled_window.get_vadjustment()
             alloc = button.get_allocation()
             if alloc.height == 0:
@@ -464,34 +781,61 @@ class ClipHistory(Box):
             return False
         GLib.idle_add(scroll)
 
-    def use_selected_item(self):
+    def use_selected_item(self, paste_into_window: bool = False):
         """Use (paste) the selected clipboard item"""
         children = self.viewport.get_children()
-        if not children or self.selected_index == -1 or self.selected_index >= len(self.clipboard_items):
+        if not children or self.selected_index == -1 or self.selected_index >= len(self._displayed_items):
             return
-            
 
-        item_line = self.clipboard_items[self.selected_index]
+        item_line = self._displayed_items[self.selected_index]
         item_id = item_line.split('\t', 1)[0]
-        self.paste_item(item_id)
+        self.paste_item(item_id, paste_into_window=paste_into_window)
 
     def delete_selected_item(self):
         """Delete the selected clipboard item"""
         children = self.viewport.get_children()
         if not children or self.selected_index == -1:
             return
-            
 
-        item_line = self.clipboard_items[self.selected_index]
+        if self.selected_index >= len(self._displayed_items):
+            return
+        item_line = self._displayed_items[self.selected_index]
         item_id = item_line.split('\t', 1)[0]
         self.delete_item(item_id)
 
     def on_item_key_press(self, widget, event, item_id):
         """Handle key press events on clipboard items"""
         if event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
-
-            self.paste_item(item_id)
+            self.paste_item(
+                item_id,
+                paste_into_window=bool(event.state & Gdk.ModifierType.SHIFT_MASK),
+            )
             return True
+        return False
+
+    def on_item_button_press(self, _widget, event, item_id):
+        """Paste a clicked item immediately when Shift is held."""
+        if (
+            event.button == 1
+            and bool(event.state & Gdk.ModifierType.SHIFT_MASK)
+        ):
+            self.paste_item(item_id, paste_into_window=True)
+            return True
+        return False
+
+    def on_item_pointer_enter(self, _widget, _event, item_id):
+        """Select and remember the item under the pointer for Shift+Enter."""
+        self._hovered_item_id = item_id
+        for index, item_line in enumerate(self._displayed_items):
+            if item_line.split("\t", 1)[0] == item_id:
+                self.update_selection(index)
+                break
+        return False
+
+    def on_item_pointer_leave(self, _widget, event):
+        """Forget the hovered item once the pointer leaves its button."""
+        if event.detail != Gdk.NotifyType.INFERIOR:
+            self._hovered_item_id = None
         return False
 
     def __del__(self):

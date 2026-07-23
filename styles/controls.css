@@ -11,7 +11,7 @@
 #control-slider trough {
   min-height: 32px;
   padding-right: 4px;
-  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: background-color 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 #control-slider trough highlight {
@@ -19,7 +19,7 @@
   min-height: 28px;
   margin-right: 8px;
   background-color: var(--primary);
-  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: background-color 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 #control-slider.no-icon trough highlight {
@@ -40,7 +40,7 @@
   box-shadow:
     -4px 0 0px 2px var(--shadow),
     4px 0 0px 2px var(--shadow);
-  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: background-color 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 #control-slider slider:hover {
@@ -89,7 +89,7 @@
   padding-right: 8px;
   background-color: var(--primary);
   border-radius: 12px 0 0 12px;
-  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: background-color 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 #vol-icon.muted,

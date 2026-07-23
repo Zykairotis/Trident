@@ -77,6 +77,178 @@
   margin: 10px;
 }
 
+/* Compact active-window styles. The Stack class shapes the outer notch while
+ * the matching box class controls the icon/title relationship inside it. */
+#notch-content.active-window-style-capsule {
+  border-radius: 0 0 20px 20px;
+}
+
+#notch-content.active-window-style-workspace {
+  border-radius: 10px;
+  margin: 3px 0 0;
+}
+
+#active-window-box.active-window-style-workspace {
+  margin: 6px 10px;
+}
+
+#notch-content.active-window-style-orbit {
+  border-radius: 999px;
+  border: 1px solid alpha(var(--primary), 0.52);
+}
+
+#active-window-box.active-window-style-orbit {
+  margin: 7px 12px;
+}
+
+#active-window-box.active-window-style-orbit > box:first-child,
+#active-window-box.active-window-style-orbit image {
+  border-radius: 999px;
+}
+
+#notch-content.active-window-style-frame {
+  border-radius: 4px 4px 16px 16px;
+  border: 1px solid alpha(var(--primary), 0.62);
+  border-top: 3px solid var(--primary);
+}
+
+#active-window-box.active-window-style-frame {
+  margin: 7px 12px 6px;
+}
+
+#notch-content.active-window-style-arc {
+  border-radius: 4px 24px 24px 24px;
+}
+
+#active-window-box.active-window-style-arc {
+  margin: 8px 14px 7px 10px;
+}
+
+#active-window-box.active-window-style-arc image {
+  background-color: alpha(var(--primary), 0.18);
+  border-radius: 7px 15px 15px 15px;
+  padding: 3px;
+}
+
+#notch-content.active-window-style-archflow,
+#notch-content.active-window-style-archflow-v2 {
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: none;
+}
+
+#active-window-box.active-window-style-archflow,
+#active-window-box.active-window-style-archflow-v2 {
+  margin: 0;
+}
+
+#active-window-icon-pill,
+#compact-user-mark-pill {
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 999px;
+  background-color: var(--glass-compact-bg);
+  border: 1px solid alpha(var(--primary), 0.38);
+}
+
+#active-window-box.active-window-style-archflow #hyprland-window,
+#active-window-box.active-window-style-archflow-v2 #hyprland-window,
+#compact-user-label-pill {
+  min-height: 34px;
+  border-radius: 999px;
+  background-color: var(--glass-compact-bg);
+  border: 1px solid alpha(var(--foreground), 0.14);
+}
+
+#active-window-box.active-window-style-archflow #notch-window-icon,
+#active-window-box.active-window-style-archflow-v2 #notch-window-icon {
+  padding: 0;
+}
+
+#active-window-box.active-window-style-archflow #hyprland-window label,
+#active-window-box.active-window-style-archflow-v2 #hyprland-window label {
+  margin: 0 14px;
+  font-weight: bold;
+}
+
+#compact-user-box {
+  margin: 0;
+}
+
+#compact-user-mark {
+  opacity: 0.92;
+}
+
+#compact-user-label-pill #compact-user {
+  font-weight: bold;
+  margin: 0 16px;
+}
+
+/* V2's oval spans the full 276px beneath the left circle, exactly like
+ * PlayerSmall's CenterBox composition. */
+
+/* PlayerSmall is the third compact state: disc circle + media oval. */
+#player-small.active-window-style-archflow #compact-mpris,
+#player-small.active-window-style-archflow-v2 #compact-mpris {
+  background-color: transparent;
+}
+
+#player-small.active-window-style-archflow #compact-mpris-icon,
+#player-small.active-window-style-archflow-v2 #compact-mpris-icon {
+  min-width: 34px;
+  min-height: 32px;
+  margin: 0 8px 0 0;
+  border-radius: 999px;
+  background-color: var(--glass-compact-bg);
+  border: 1px solid alpha(var(--primary), 0.38);
+}
+
+#player-small.active-window-style-archflow-v2 #compact-mpris > box:last-child {
+  min-height: 34px;
+  border-radius: 999px;
+  background-color: var(--glass-compact-bg);
+  border: 1px solid alpha(var(--foreground), 0.14);
+}
+
+/* V1 mirrors the user view: circle, true gap, then a separate media oval. */
+#player-small.active-window-style-archflow #compact-mpris-icon {
+  margin: 0;
+}
+
+#player-small.active-window-style-archflow #compact-mpris-content {
+  min-height: 34px;
+  border-radius: 999px;
+  background-color: var(--glass-compact-bg);
+  border: 1px solid alpha(var(--foreground), 0.14);
+}
+
+/* Opening the notch restores the normal glass body for dashboard/pages. */
+#notch-content.active-window-style-archflow.open,
+#notch-content.active-window-style-archflow-v2.open {
+  padding: 2px;
+  border-radius: 0 0 36px 36px;
+  background-color: var(--shadow);
+}
+
+/* Visual picker in Super+I → Appearance. */
+.active-window-style-choice {
+  padding: 5px;
+  border-radius: 10px;
+  border: 1px solid alpha(var(--foreground), 0.16);
+  background-color: alpha(var(--surface), 0.52);
+}
+
+.active-window-style-choice:hover,
+.active-window-style-choice.selected {
+  border-color: var(--primary);
+  background-color: alpha(var(--primary), 0.16);
+}
+
+.active-window-style-choice.selected {
+  box-shadow: inset 0 0 0 1px alpha(var(--primary), 0.42);
+}
+
 #app-launcher,
 #power-menu,
 #toolbox,

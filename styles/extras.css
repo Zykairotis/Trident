@@ -4,3 +4,23 @@
     font-size: 96px;
     color: var(--surface);
 }
+
+.ui-debug-highlight {
+  box-shadow:
+    inset 0 0 0 2px #ff2d55,
+    0 0 0 2px alpha(#ff2d55, 0.45);
+}
+
+#ui-debug-hud-content {
+  margin: 8px;
+  padding: 8px 14px;
+  border: 2px solid #ff2d55;
+  border-radius: 12px;
+  background-color: alpha(#111318, 0.96);
+  box-shadow: 0 4px 16px alpha(black, 0.55);
+}
+
+#ui-debug-hud-label {
+  color: #ffffff;
+  font-weight: bold;
+}

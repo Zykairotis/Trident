@@ -124,7 +124,25 @@ menu > menuitem > label,
 
 #systray {
   background-color: var(--shadow);
-  padding: 8px;
+  padding: 4px;
+}
+
+#systray-toggle {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 10px;
+  background-color: transparent;
+}
+
+#systray-toggle:hover {
+  background-color: var(--surface-bright);
+}
+
+#systray-toggle-label {
+  color: var(--primary);
+  font-size: 18px;
+  padding: 4px;
 }
 
 #systray.invert {
@@ -198,7 +216,7 @@ tooltip > * {
 
 #button-bar:hover #button-bar-label {
   border-radius: 12px;
-  background-color: var(--surface_bright);
+  background-color: var(--surface-bright);
 }
 
 #button-bar:active #button-bar-label {

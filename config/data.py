@@ -41,6 +41,12 @@ DOCK_THEME = "Pills"
 
 PANEL_THEME = "Notch"
 DATETIME_12H_FORMAT = False  # Default value if config file doesn't exist
+DEBUG_UI = False
+GLASS_ENABLED = True
+ACTIVE_WINDOW_STYLE = "Capsule"
+AGENT_DECK_ENABLED = True
+AGENT_DECK_POLL_INTERVAL = 3
+AGENT_DECK_COUNTER_STYLE = "horizontal"
 
 
 def load_config():
@@ -78,7 +84,27 @@ if os.path.exists(CONFIG_FILE):
     DOCK_THEME = config.get("dock_theme", "Pills")
     PANEL_THEME = config.get("panel_theme", "Pills")
     UPDATER = config.get("misc_updater", True)
-    OTHERPLAYERS = config.get("misc_otherplayers", False)
+    OTHERPLAYERS = config.get("media_include_browsers", config.get("misc_otherplayers", True))
+    debug_ui_env = os.environ.get("TRIDENT_DEBUG_UI")
+    DEBUG_UI = (
+        debug_ui_env.lower() in {"1", "true", "yes", "on"}
+        if debug_ui_env is not None
+        else config.get("misc_debug_ui", False)
+    )
+    GLASS_ENABLED = config.get("glass_enabled", True)
+    ACTIVE_WINDOW_STYLE = config.get("active_window_style", "Capsule")
+    AGENT_DECK_ENABLED = config.get("agent_deck_enabled", True)
+    AGENT_DECK_POLL_INTERVAL = config.get("agent_deck_poll_interval", 3)
+    AGENT_DECK_COUNTER_STYLE = config.get(
+        "agent_deck_counter_style", "horizontal"
+    )
+    if AGENT_DECK_COUNTER_STYLE not in {
+        "horizontal",
+        "pills",
+        "attention",
+        "vertical",
+    }:
+        AGENT_DECK_COUNTER_STYLE = "horizontal"
     BAR_HIDE_SPECIAL_WORKSPACE = config.get("bar_hide_special_workspace", True)
     PANEL_POSITION = config.get(PANEL_POSITION_KEY, PANEL_POSITION_DEFAULT)
     NOTIF_POS = config.get(NOTIF_POS_KEY, NOTIF_POS_DEFAULT)
@@ -142,7 +168,18 @@ else:
     DOCK_THEME = "Pills"
     PANEL_THEME = "Notch"
     UPDATER = "misc_updater", True
-    OTHERPLAYERS = "misc_otherplayers", False
+    OTHERPLAYERS = True
+    DEBUG_UI = os.environ.get("TRIDENT_DEBUG_UI", "").lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+    GLASS_ENABLED = True
+    ACTIVE_WINDOW_STYLE = "Capsule"
+    AGENT_DECK_ENABLED = True
+    AGENT_DECK_POLL_INTERVAL = 3
+    AGENT_DECK_COUNTER_STYLE = "horizontal"
     PANEL_POSITION = PANEL_POSITION_DEFAULT
     DESKTOP_WIDGETS = True
     NOTIF_POS = NOTIF_POS_DEFAULT

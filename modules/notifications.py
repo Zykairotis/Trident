@@ -2,6 +2,8 @@ import json
 import locale
 import os
 import uuid
+import subprocess
+import threading
 from datetime import datetime, timedelta
 
 from fabric.notifications.service import Notification, NotificationAction, Notifications
@@ -12,7 +14,7 @@ from fabric.widgets.image import Image
 from fabric.widgets.label import Label
 from fabric.widgets.revealer import Revealer
 from fabric.widgets.scrolledwindow import ScrolledWindow
-from gi.repository import GdkPixbuf, GLib, Gtk
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 from loguru import logger
 from fabric.utils.helpers import get_relative_path
 
@@ -23,6 +25,39 @@ from widgets.wayland import WaylandWindow as Window
 
 PERSISTENT_DIR = f"/tmp/{data.APP_NAME}/notifications"
 PERSISTENT_HISTORY_FILE = os.path.join(PERSISTENT_DIR, "notification_history.json")
+SWIPE_DISMISS_MIN_PX = 48
+CLICK_MAX_TRAVEL_PX = 6
+LIVE_NOTIFICATION_MAX_MS = 7000
+
+
+def should_dismiss_swipe(offset_x, width):
+    return offset_x >= min(SWIPE_DISMISS_MIN_PX, width * 0.35)
+
+
+def get_default_notification_action(notification):
+    return next(
+        (action for action in notification.actions if action.identifier == "default"),
+        None,
+    )
+
+
+def is_interactive_widget(widget, boundary):
+    while widget and widget is not boundary:
+        if isinstance(
+            widget,
+            (
+                Gtk.Button,
+                Gtk.Entry,
+                Gtk.TextView,
+                Gtk.ComboBox,
+                Gtk.Scale,
+                Gtk.Switch,
+                Gtk.SpinButton,
+            ),
+        ):
+            return True
+        widget = widget.get_parent()
+    return False
 
 
 # Get configurable app lists from settings
@@ -35,13 +70,21 @@ def get_history_ignored_apps():
     config = data.load_config()
     return config.get("history_ignored_apps", ["Hyprshot"])
 
+def get_notification_pixbuf(notification):
+    """Broken file:// image hints are valid notification input, not fatal UI errors."""
+    try:
+        return notification.image_pixbuf
+    except (GLib.Error, OSError):
+        return None
+
 
 def cache_notification_pixbuf(notification_box):
     """
     Saves a scaled pixbuf (48x48) in the cache directory and returns the cache file path.
     """
     notification = notification_box.notification
-    if notification.image_pixbuf:
+    pixbuf = get_notification_pixbuf(notification)
+    if pixbuf:
         os.makedirs(PERSISTENT_DIR, exist_ok=True)
         cache_file = os.path.join(
             PERSISTENT_DIR, f"notification_{notification_box.uuid}.png"
@@ -50,7 +93,7 @@ def cache_notification_pixbuf(notification_box):
             f"Caching image for notification {notification.id} to: {cache_file}"
         )
         try:
-            scaled = notification.image_pixbuf.scale_simple(
+            scaled = pixbuf.scale_simple(
                 40, 40, GdkPixbuf.InterpType.BILINEAR
             )
             scaled.savev(cache_file, "png", [], [])
@@ -104,11 +147,12 @@ def load_scaled_pixbuf(notification_box, width, height):
                 f"Falling back to notification.image_pixbuf for notification {notification.id}"
             )
 
-    if notification.image_pixbuf:
+    pixbuf = get_notification_pixbuf(notification)
+    if pixbuf:
         logger.debug(
             f"Loading image directly from notification.image_pixbuf for notification {notification.id}"
         )
-        pixbuf = notification.image_pixbuf.scale_simple(
+        pixbuf = pixbuf.scale_simple(
             width, height, GdkPixbuf.InterpType.BILINEAR
         )
         return pixbuf
@@ -119,23 +163,34 @@ def load_scaled_pixbuf(notification_box, width, height):
     return get_app_icon_pixbuf(notification.app_icon, width, height)
 
 
-def get_app_icon_pixbuf(icon_path, width, height):
-    """
-    Loads and scales a pixbuf from an app icon path.
-    """
-    if not icon_path:
-        icon_path = get_relative_path("../assets/icons/notification.png")
-    if icon_path.startswith("file://"):
-        icon_path = icon_path[7:]
-    if not os.path.exists(icon_path):
-        logger.warning(f"Icon path does not exist: {icon_path}")
+def get_app_icon_pixbuf(icon, width, height):
+    """Load an application icon from a file path or the current GTK icon theme."""
+    if not icon:
         return None
+    if icon.startswith("file://"):
+        icon = icon[7:]
     try:
-        pixbuf = GdkPixbuf.Pixbuf.new_from_file(icon_path)
-        return pixbuf.scale_simple(width, height, GdkPixbuf.InterpType.BILINEAR)
+        if os.path.exists(icon):
+            pixbuf = GdkPixbuf.Pixbuf.new_from_file(icon)
+            return pixbuf.scale_simple(width, height, GdkPixbuf.InterpType.BILINEAR)
+        return Gtk.IconTheme.get_default().load_icon(
+            icon, max(width, height), Gtk.IconLookupFlags.FORCE_SIZE
+        )
     except Exception as e:
-        logger.error(f"Failed to load or scale icon: {e}")
+        logger.debug(f"Could not load application icon {icon!r}: {e}")
         return None
+
+def get_notification_app_icon(notification, size):
+    for icon in (
+        notification.app_icon,
+        notification.app_name,
+        notification.app_name.lower(),
+        notification.app_name.lower().replace(" ", "-"),
+        "application-x-executable-symbolic",
+    ):
+        if pixbuf := get_app_icon_pixbuf(icon, size, size):
+            return pixbuf
+    return None
 
 
 class ActionButton(Button):
@@ -186,6 +241,7 @@ class NotificationBox(Box):
         )
         self.notification = notification
         self.uuid = str(uuid.uuid4())
+        self._destroyed = False
 
         if timeout_ms == 0:
             self.timeout_ms = 0
@@ -193,13 +249,18 @@ class NotificationBox(Box):
             live_timeout = getattr(self.notification, "timeout", -1)
             self.timeout_ms = live_timeout if live_timeout != -1 else timeout_ms
         self._timeout_id = None
+        self._hard_timeout_id = None
         self._container = None
         self.cached_image_path = None
 
+        if timeout_ms != 0:
+            self._hard_timeout_id = GLib.timeout_add(
+                LIVE_NOTIFICATION_MAX_MS, self.close_hard_timeout
+            )
         if self.timeout_ms > 0:
             self.start_timeout()
 
-        if self.notification.image_pixbuf:
+        if get_notification_pixbuf(self.notification):
             cache_path = cache_notification_pixbuf(self)
             if cache_path:
                 self.cached_image_path = cache_path
@@ -273,7 +334,7 @@ class NotificationBox(Box):
 
     def create_content(self):
         notification = self.notification
-        pixbuf = load_scaled_pixbuf(self, 40, 40)  # Pass self to load_scaled_pixbuf
+        pixbuf = get_notification_app_icon(notification, 34)
         self.notification_image_box = Box(
             name="notification-image",
             orientation="v",
@@ -353,14 +414,17 @@ class NotificationBox(Box):
 
     def create_action_buttons(self):
         notification = self.notification
-        if not notification.actions:
+        actions = [
+            action for action in notification.actions if action.identifier != "default"
+        ]
+        if not actions:
             return None
 
         grid = Gtk.Grid()
         grid.set_column_homogeneous(True)
         grid.set_column_spacing(4)
-        for i, action in enumerate(notification.actions):
-            action_button = ActionButton(action, i, len(notification.actions), self)
+        for i, action in enumerate(actions):
+            action_button = ActionButton(action, i, len(actions), self)
             grid.attach(action_button, i, 0, 1, 1)
         return grid
 
@@ -386,8 +450,43 @@ class NotificationBox(Box):
         if self._container:
             self._container.resume_all_timeouts()
 
+    def on_swipe_begin(self, *_):
+        if self._is_history:
+            return
+        self.stop_timeout()
+
+    def on_swipe_update(self, _gesture, offset_x, offset_y):
+        if self._is_history:
+            return
+        if abs(offset_y) > offset_x or offset_x <= 0:
+            self._reset_swipe()
+            return
+        offset = int(offset_x)
+        self.set_margin_start(offset)
+        self.set_margin_end(0)
+        width = max(1, self.get_allocated_width())
+        self.set_opacity(max(0.25, 1 - offset / width))
+
+    def on_swipe_end(self, _gesture, offset_x, offset_y):
+        if self._is_history:
+            return
+        width = max(1, self.get_allocated_width())
+        dismiss = offset_x > abs(offset_y) and should_dismiss_swipe(offset_x, width)
+        self._reset_swipe()
+        if dismiss:
+            self.notification.close("dismissed-by-user")
+        elif self._container:
+            self._container.resume_all_timeouts()
+
+    def _reset_swipe(self):
+        self.set_margin_start(0)
+        self.set_margin_end(0)
+        self.set_opacity(1)
+
     def start_timeout(self):
         self.stop_timeout()
+        if self.timeout_ms <= 0:
+            return
         self._timeout_id = GLib.timeout_add(self.timeout_ms, self.close_notification)
 
     def stop_timeout(self):
@@ -403,11 +502,21 @@ class NotificationBox(Box):
                 )
                 self.notification.close("expired")
                 self.stop_timeout()
+                self.stop_hard_timeout()
             except Exception as e:
                 logger.error(
                     f"Error in close_notification for notification {self.notification.id}: {e}"
                 )
         return False
+
+    def close_hard_timeout(self):
+        self._hard_timeout_id = None
+        return self.close_notification()
+
+    def stop_hard_timeout(self):
+        if self._hard_timeout_id is not None:
+            GLib.source_remove(self._hard_timeout_id)
+            self._hard_timeout_id = None
 
     def destroy(self, from_history_delete=False):
         logger.debug(
@@ -430,6 +539,7 @@ class NotificationBox(Box):
                     )
         self._destroyed = True
         self.stop_timeout()
+        self.stop_hard_timeout()
         super().destroy()
 
     def hover_button(self, button):
@@ -459,6 +569,8 @@ class HistoricalNotification(object):
 
 
 class NotificationHistory(Box):
+    PAGE_SIZE = 5
+
     def __init__(self, **kwargs):
         super().__init__(name="notification-history", orientation="v", **kwargs)
 
@@ -531,8 +643,11 @@ class NotificationHistory(Box):
         )
         self.scrolled_window.add_with_viewport(self.scrolled_window_viewport_box)
         self.persistent_notifications = []
+        self._loaded_history_ids = set()
+        self._next_history_index = 0
         self.add(self.history_header)
         self.add(self.scrolled_window)
+        self.scrolled_window.connect("edge-reached", self._on_edge_reached)
         self._load_persistent_history()
         self._cleanup_orphan_cached_images()
         self.schedule_midnight_update()
@@ -652,6 +767,8 @@ class NotificationHistory(Box):
                 logger.error(f"Error deleting persistent history file: {e}")
         self.persistent_notifications = []
         self.containers = []
+        self._loaded_history_ids.clear()
+        self._next_history_index = 0
         self.rebuild_with_separators()
 
     def _load_persistent_history(self):
@@ -661,11 +778,27 @@ class NotificationHistory(Box):
             try:
                 with open(PERSISTENT_HISTORY_FILE, "r") as f:
                     self.persistent_notifications = json.load(f)
-                for note in reversed(self.persistent_notifications):
-                    self._add_historical_notification(note)
+                self._load_next_history_page()
             except Exception as e:
                 logger.error(f"Error loading persistent history: {e}")
         GLib.idle_add(self.update_no_notifications_label_visibility)
+
+    def _on_edge_reached(self, _scrolled_window, position):
+        if position == Gtk.PositionType.BOTTOM:
+            self._load_next_history_page()
+
+    def _load_next_history_page(self):
+        end = min(
+            self._next_history_index + self.PAGE_SIZE,
+            len(self.persistent_notifications),
+        )
+        notes = self.persistent_notifications[self._next_history_index : end]
+        for note in reversed(notes):
+            note_id = str(note.get("id"))
+            if note_id not in self._loaded_history_ids:
+                self._add_historical_notification(note)
+                self._loaded_history_ids.add(note_id)
+        self._next_history_index = end
 
     def _save_persistent_history(self):
         try:
@@ -1032,6 +1165,10 @@ class NotificationHistory(Box):
         }
         self.persistent_notifications.insert(0, note)
         self.persistent_notifications = self.persistent_notifications[:50]
+        self._loaded_history_ids.add(str(note["id"]))
+        self._next_history_index = min(
+            len(self.persistent_notifications), self._next_history_index + 1
+        )
         self._save_persistent_history()
 
     def _cleanup_orphan_cached_images(self):
@@ -1134,10 +1271,12 @@ class NotificationContainer(Box):
         super().__init__(name="notification-container-main", orientation="v", spacing=4)
         self.notification_history = notification_history_instance
 
-        self._server = Notifications()
-        self._server.connect("notification-added", self.on_new_notification)
+        self._server = Notifications(on_notification_added=self.on_new_notification)
+        self._seen_notification_ids = set()
         self._pending_removal = False
         self._is_destroying = False
+        self._destroy_timeout_id = None
+        self._destroy_generation = 0
 
         self.stack = Gtk.Stack(
             name="notification-stack",
@@ -1192,13 +1331,15 @@ class NotificationContainer(Box):
             orientation="v",
             children=[self.stack_box, self.navigation_revealer],
         )
+        self.swipe_events = Gtk.EventBox(name="notification-swipe-events")
+        self.swipe_events.add(self.notification_box_container)
 
         self.main_revealer = Revealer(
             name="notification-main-revealer",
             transition_type=revealer_transition_type,
             transition_duration=250,
             child_revealed=False,
-            child=self.notification_box_container,
+            child=self.swipe_events,
         )
 
         self.add(self.main_revealer)
@@ -1209,6 +1350,9 @@ class NotificationContainer(Box):
         self._destroyed_notifications = set()
 
     def on_new_notification(self, fabric_notif, id):
+        if id in self._seen_notification_ids:
+            return
+        self._seen_notification_ids.add(id)
         notification_history_instance = self.notification_history
         if notification_history_instance.do_not_disturb_enabled:
             logger.info(
@@ -1216,12 +1360,19 @@ class NotificationContainer(Box):
             )
             notification = fabric_notif.get_notification_from_id(id)
             new_box = NotificationBox(notification)
-            if notification.image_pixbuf:
+            if get_notification_pixbuf(notification):
                 cache_notification_pixbuf(new_box)
             notification_history_instance.add_notification(new_box)
             return
 
+        # The previous final notification may still be waiting for the hide
+        # animation to finish. Complete that old cleanup before inserting the
+        # new widget, otherwise its delayed callback would delete this new
+        # notification and leave the revealers showing an empty stack.
+        self._finish_pending_destroy()
+
         notification = fabric_notif.get_notification_from_id(id)
+        self._destroyed_notifications.discard(notification.id)
         new_box = NotificationBox(notification)
         new_box.set_container(self)
         notification.connect("closed", self.on_notification_closed)
@@ -1312,6 +1463,7 @@ class NotificationContainer(Box):
             if not notif_to_remove:
                 return
             i, notif_box = notif_to_remove
+            notif_box.stop_hard_timeout()
             reason_str = str(reason)
 
             notification_history_instance = self.notification_history
@@ -1320,6 +1472,8 @@ class NotificationContainer(Box):
                 logger.info(
                     f"Cleaning up resources for dismissed notification {notification.id}"
                 )
+                if notif_box.get_parent() == self.stack:
+                    self.stack.remove(notif_box)
                 notif_box.destroy()
             elif (
                 reason_str == "NotificationCloseReason.EXPIRED"
@@ -1339,12 +1493,17 @@ class NotificationContainer(Box):
                 notif_box.destroy()
 
             if len(self.notifications) == 1:
-                self._is_destroying = True
+                self.navigation_revealer.set_reveal_child(False)
                 self.main_revealer.set_reveal_child(False)
-                GLib.timeout_add(
-                    self.main_revealer.get_transition_duration(),
-                    self._destroy_container,
-                )
+                if self._destroy_timeout_id is not None:
+                    try:
+                        GLib.source_remove(self._destroy_timeout_id)
+                    except GLib.Error:
+                        pass
+                    self._destroy_timeout_id = None
+                self.notifications.clear()
+                self.current_index = 0
+                self.update_navigation_buttons()
                 return
 
             new_index = i
@@ -1369,14 +1528,30 @@ class NotificationContainer(Box):
         except Exception as e:
             logger.error(f"Error closing notification: {e}")
 
-    def _destroy_container(self):
+    def _finish_pending_destroy(self):
+        if self._destroy_timeout_id is None:
+            return
         try:
+            GLib.source_remove(self._destroy_timeout_id)
+        except GLib.Error:
+            pass
+        self._destroy_timeout_id = None
+        self._destroy_container(self._destroy_generation)
+
+    def _destroy_container(self, generation):
+        if generation != self._destroy_generation:
+            return False
+        try:
+            self._destroy_timeout_id = None
             self.notifications.clear()
             self._destroyed_notifications.clear()
             for child in self.stack.get_children():
                 self.stack.remove(child)
                 child.destroy()
             self.current_index = 0
+            self.navigation_revealer.set_reveal_child(False)
+            self.main_revealer.set_reveal_child(False)
+            self.update_navigation_buttons()
         except Exception as e:
             logger.error(f"Error cleaning up the container: {e}")
         finally:
@@ -1423,6 +1598,7 @@ class NotificationPopup(Window):
 
         super().__init__(
             name="notification-popup",
+            title="trident-notification",
             anchor=f"{x_pos} {y_pos}",
             layer="top",
             keyboard_mode="none",
@@ -1430,8 +1606,12 @@ class NotificationPopup(Window):
             visible=True,
             all_visible=True,
         )
+        if data.GLASS_ENABLED:
+            self.add_style_class("glass-enabled")
 
         self.widgets = kwargs.get("widgets", None)
+        self.agent_deck = kwargs.get("agent_deck")
+        self.notch = kwargs.get("notch")
 
         self.notification_history = (
             self.widgets.notification_history if self.widgets else NotificationHistory()
@@ -1439,6 +1619,25 @@ class NotificationPopup(Window):
         self.notification_container = NotificationContainer(
             notification_history_instance=self.notification_history,
             revealer_transition_type="slide-down" if y_pos == "top" else "slide-up",
+        )
+        self._swipe_notification = None
+        self._swipe_start_x = None
+        self._swipe_start_y = None
+        self._swipe_max_travel = 0
+        self._press_interactive = False
+        self.notification_container.swipe_events.add_events(
+            Gdk.EventMask.BUTTON_PRESS_MASK
+            | Gdk.EventMask.BUTTON_RELEASE_MASK
+            | Gdk.EventMask.POINTER_MOTION_MASK
+        )
+        self.notification_container.swipe_events.connect(
+            "button-press-event", self._on_swipe_press
+        )
+        self.notification_container.swipe_events.connect(
+            "button-release-event", self._on_swipe_release
+        )
+        self.notification_container.swipe_events.connect(
+            "motion-notify-event", self._on_swipe_motion
         )
 
         self.show_box = Box()
@@ -1451,3 +1650,197 @@ class NotificationPopup(Window):
                 children=[self.notification_container, self.show_box],
             )
         )
+        if self.agent_deck:
+            self.agent_deck.connect(
+                "attention-required", self._on_agent_attention
+            )
+
+    def _current_notification(self):
+        notifications = self.notification_container.notifications
+        index = self.notification_container.current_index
+        return notifications[index] if 0 <= index < len(notifications) else None
+
+    def _on_swipe_press(self, _widget, event):
+        if event.button != 1:
+            return False
+        self._press_interactive = is_interactive_widget(
+            Gtk.get_event_widget(event), self.notification_container.swipe_events
+        )
+        if self._press_interactive:
+            return False
+        self._swipe_notification = self._current_notification()
+        self._swipe_start_x = event.x_root
+        self._swipe_start_y = event.y_root
+        self._swipe_max_travel = 0
+        if self._swipe_notification:
+            self._swipe_notification.stop_timeout()
+        return False
+
+    def _on_swipe_motion(self, _widget, event):
+        notification = self._swipe_notification
+        if notification is None or self._swipe_start_x is None:
+            return False
+        self._swipe_max_travel = max(
+            self._swipe_max_travel,
+            abs(event.x_root - self._swipe_start_x),
+            abs(event.y_root - self._swipe_start_y),
+        )
+        offset_x = max(0, event.x_root - self._swipe_start_x)
+        self.margin = (0, -int(offset_x), 0, 0)
+        width = max(1, self.get_allocated_width())
+        self.set_opacity(max(0.25, 1 - offset_x / width))
+        return False
+
+    def _on_swipe_release(self, _widget, event):
+        if self._press_interactive:
+            self._press_interactive = False
+            return False
+        notification = self._swipe_notification
+        offset_x = (
+            event.x_root - self._swipe_start_x
+            if self._swipe_start_x is not None
+            else 0
+        )
+        if self._swipe_start_x is not None:
+            self._swipe_max_travel = max(
+                self._swipe_max_travel,
+                abs(event.x_root - self._swipe_start_x),
+                abs(event.y_root - self._swipe_start_y),
+            )
+        self._swipe_notification = None
+        self._swipe_start_x = None
+        self._swipe_start_y = None
+        if not notification or notification not in self.notification_container.notifications:
+            self._reset_swipe_surface()
+            return False
+        width = max(1, self.get_allocated_width())
+        if should_dismiss_swipe(offset_x, width):
+            self.margin = (0, -(width + 24), 0, 0)
+            self.set_opacity(0)
+            notification.notification.close("dismissed-by-user")
+            GLib.timeout_add(
+                self.notification_container.main_revealer.get_transition_duration(),
+                self._reset_swipe_surface,
+            )
+        elif self._swipe_max_travel <= CLICK_MAX_TRAVEL_PX:
+            self._reset_swipe_surface()
+            if action := get_default_notification_action(notification.notification):
+                action.invoke()
+                notification.notification.close("dismissed-by-user")
+            else:
+                self.notification_container.resume_all_timeouts()
+        else:
+            self._reset_swipe_surface()
+            self.notification_container.resume_all_timeouts()
+        return False
+
+    def _reset_swipe_surface(self):
+        self.margin = (0, 0, 0, 0)
+        self.set_opacity(1)
+        return False
+
+    def _on_agent_attention(self, _service, event):
+        """Route Agent Deck lifecycle events through Trident's notification server."""
+        session = event.session
+        event_label = {
+            "waiting_for_input": "Waiting for input",
+            "run_error": "Run error",
+            "run_stopped": "Stopped unexpectedly",
+        }.get(event.event_type, session.status.replace("_", " ").title())
+        if event.event_type == "waiting_for_input":
+            actions = [("next", "Next task"), ("attach", "Attach"), ("output", "Output")]
+            urgency = "normal"
+        else:
+            actions = [("output", "Output"), ("restart", "Restart"), ("attach", "Attach")]
+            urgency = "critical"
+
+        def worker():
+            command = [
+                "notify-send",
+                "--wait",
+                "--urgency",
+                urgency,
+                "--expire-time",
+                "12000" if urgency == "normal" else "0",
+                "--app-name",
+                "Agent Deck",
+                "--icon",
+                get_relative_path("../assets/icons/notification.png"),
+            ]
+            for action_id, label in actions:
+                command.extend(["--action", f"{action_id}={label}"])
+            command.extend(
+                [f"{session.title} · {event_label}", "Agent requires attention."]
+            )
+            try:
+                result = subprocess.run(
+                    command,
+                    capture_output=True,
+                    text=True,
+                    timeout=3600,
+                    check=False,
+                )
+                action = result.stdout.strip()
+            except (OSError, subprocess.SubprocessError):
+                return
+            GLib.idle_add(self._run_agent_notification_action, action, session)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _run_agent_notification_action(self, action, session):
+        if action == "attach":
+            self.agent_deck.attach(session.id)
+        elif action == "restart":
+            self.agent_deck.restart_session(session.id)
+        elif action == "next":
+            self._prompt_agent_task(session)
+        elif action == "output":
+            self._show_agent_output(session)
+        return False
+
+    def _prompt_agent_task(self, session):
+        dialog = Gtk.Dialog(title=f"Next task · {session.title}", modal=True)
+        dialog.set_default_size(620, -1)
+        dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
+        dialog.add_button("Send task", Gtk.ResponseType.OK)
+        entry = Gtk.Entry()
+        entry.set_placeholder_text(f"Assign next task to {session.title}")
+        entry.set_activates_default(True)
+        dialog.set_default_response(Gtk.ResponseType.OK)
+        content = dialog.get_content_area()
+        content.set_spacing(8)
+        content.set_border_width(12)
+        content.add(entry)
+        dialog.show_all()
+        response = dialog.run()
+        task = entry.get_text().strip()
+        dialog.destroy()
+        if response == Gtk.ResponseType.OK and task:
+            self.agent_deck.send_task(session.id, task)
+
+    def _show_agent_output(self, session):
+        dialog = Gtk.Dialog(title=f"Output · {session.title}", modal=True)
+        dialog.set_default_size(720, 440)
+        dialog.add_button("Close", Gtk.ResponseType.CLOSE)
+        text_view = Gtk.TextView()
+        text_view.set_editable(False)
+        text_view.set_cursor_visible(False)
+        text_view.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
+        text_view.get_buffer().set_text("Loading…")
+        scrolled = Gtk.ScrolledWindow()
+        scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scrolled.add(text_view)
+        content = dialog.get_content_area()
+        content.set_border_width(10)
+        content.add(scrolled)
+        dialog.show_all()
+
+        def loaded(success, output):
+            bounded = (output or "No output available.")[-12000:]
+            text_view.get_buffer().set_text(
+                bounded if success else f"Output failed: {bounded}"
+            )
+
+        self.agent_deck.output(session.id, loaded)
+        dialog.run()
+        dialog.destroy()

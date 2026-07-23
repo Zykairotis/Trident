@@ -59,6 +59,8 @@ DEFAULTS = {
     "wallpapers_dir": WALLPAPERS_DIR_DEFAULT,
     "prefix_restart_inspector": "SUPER CTRL ALT",
     "suffix_restart_inspector": "B",
+    "prefix_ui_debug": "SUPER CTRL",
+    "suffix_ui_debug": "I",
     "bar_position": "Top",  # New default position setting
     "vertical": False,  # Kept for backward compatibility
     "centered_bar": False,
@@ -73,6 +75,10 @@ DEFAULTS = {
     "bar_theme": "Pills",
     "dock_theme": "Pills",
     "panel_theme": "Notch",  # Default panel theme
+    "active_window_style": "Capsule",
+    "agent_deck_enabled": True,
+    "agent_deck_poll_interval": 3,
+    "agent_deck_counter_style": "horizontal",
     PANEL_POSITION_KEY: PANEL_POSITION_DEFAULT,  # Default panel position
     NOTIF_POS_KEY: NOTIF_POS_DEFAULT,  # Nueva entrada para la posición de notificaciones
     "bar_button_apps_visible": True,
@@ -102,7 +108,15 @@ DEFAULTS = {
     "widgets_weather_location": "",
     "widgets_sysinfo_visible": True,
     "misc_updater": True,
-    "misc_otherplayers": False,
+    "misc_otherplayers": True,
+    "media_include_browsers": True,
+    "media_ignored_players": [],
+    "media_show_audio_stream_fallback": True,
+    "misc_debug_ui": False,
+    "glass_enabled": True,
+    "glass_blur_size": 8,
+    "glass_blur_passes": 2,
+    "glass_vibrancy": 0.17,
     "widgets_qoutetype": "stoic",
     "bar_metrics_disks": ["/"],
     "metrics_visible": {

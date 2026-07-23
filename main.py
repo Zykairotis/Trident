@@ -16,6 +16,7 @@ from config.data import (
     HOME_DIR,
     UPDATER,
     DESKTOP_WIDGETS,
+    DEBUG_UI,
 )
 
 
@@ -25,7 +26,10 @@ from modules.dock import Dock
 from modules.notch import Notch
 from modules.deskwidgets import Deskwidgets
 from modules.notifications import NotificationPopup
-from modules.updater import run_updater
+from modules.updater import check_for_updates
+from services.agent_deck import AgentDeckService
+from utils.benchmark_probe import BenchmarkProbe
+from utils.ui_debug import UiDebug
 
 
 def prioritize_ui_scope():
@@ -88,17 +92,22 @@ if __name__ == "__main__":
     config = load_config()
 
     if UPDATER:
-        GLib.idle_add(run_updater)
+        GLib.idle_add(check_for_updates)
         # Every hour
-        GLib.timeout_add(3600000, run_updater)
+        GLib.timeout_add(3600000, lambda: (check_for_updates(), True)[1])
 
     corners = Corners()
-    bar = Bar()
-    notch = Notch()
+    agent_deck = AgentDeckService() if config.get("agent_deck_enabled", True) else None
+    bar = Bar(agent_deck=agent_deck)
+    notch = Notch(agent_deck=agent_deck)
     dock = Dock()
     bar.notch = notch
     notch.bar = bar
-    notification = NotificationPopup(widgets=notch.dashboard.widgets)
+    notification = NotificationPopup(
+        widgets=notch.dashboard.widgets,
+        agent_deck=agent_deck,
+        notch=notch,
+    )
     widgets = Deskwidgets()
     # Set corners visibility based on config
 
@@ -109,9 +118,18 @@ if __name__ == "__main__":
     corners_visible = config.get("corners_visible", True)
     corners.set_visible(corners_visible)
 
-    app = Application(
-        f"{APP_NAME}", bar, notch, dock, notification, corners, widgets
-    )  # Make sure corners is added to the app
+    application_windows = [bar, notch, dock, notification, corners, widgets]
+    if agent_deck and hasattr(bar.agent_session_lane, "dropdown"):
+        application_windows.append(bar.agent_session_lane.dropdown)
+    app = Application(f"{APP_NAME}", *application_windows)
+
+    ui_debug = UiDebug(enabled=DEBUG_UI).install(
+        app, application_windows
+    )
+    notch.ui_debug = ui_debug
+
+    if agent_deck:
+        agent_deck.start()
 
     def set_css():
         app.set_stylesheet_from_file(
@@ -119,6 +137,7 @@ if __name__ == "__main__":
         )
 
     app.set_css = set_css
+    benchmark_probe = BenchmarkProbe(notch=notch, bar=bar, app=app)
 
     app.set_css()
     app.run()

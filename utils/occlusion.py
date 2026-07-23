@@ -1,62 +1,4 @@
-import subprocess
-import json
-
-import config.data as data
-
-def get_current_workspace():
-    """
-    Get the current workspace ID using hyprctl.
-    """
-    try:
-        result = subprocess.run(
-            ["hyprctl", "activeworkspace"],
-            capture_output=True,
-            text=True
-        )
-        # Assume the output similar to: "ID <number>"
-        # Extracting the number from the output
-        parts = result.stdout.split()
-        for i, part in enumerate(parts):
-            if part == "ID" and i + 1 < len(parts):
-                return int(parts[i+1])
-    except Exception as e:
-        print(f"Error getting current workspace: {e}")
-    return -1
-
-def get_screen_dimensions():
-    """
-    Get screen dimensions from hyprctl.
-    
-    Returns:
-        tuple: (width, height) of the monitor containing the current workspace
-    """
-    try:
-        # Get current workspace
-        workspace_id = get_current_workspace()
-        
-        # Get monitor information
-        result = subprocess.run(
-            ["hyprctl", "-j", "monitors"],
-            capture_output=True,
-            text=True
-        )
-        monitors = json.loads(result.stdout)
-        
-        # Find the monitor containing our workspace
-        for monitor in monitors:
-            if monitor.get("activeWorkspace", {}).get("id") == workspace_id:
-                return monitor.get("width", data.CURRENT_WIDTH), monitor.get("height", data.CURRENT_HEIGHT)
-                
-        # Fallback to first monitor
-        if monitors:
-            return monitors[0].get("width", data.CURRENT_WIDTH), monitors[0].get("height", data.CURRENT_HEIGHT)
-    except Exception as e:
-        print(f"Error getting screen dimensions: {e}")
-    
-    # Default fallback values
-    return data.CURRENT_WIDTH, data.CURRENT_HEIGHT
-
-def check_occlusion(occlusion_region, workspace=None):
+def check_occlusion(occlusion_region, clients, monitors, workspace):
     """
     Check if a region is occupied by any window on a given workspace.
 
@@ -70,15 +12,21 @@ def check_occlusion(occlusion_region, workspace=None):
     Returns:
         bool: True if any window overlaps with the occlusion region, False otherwise.
     """
-    if workspace is None:
-        workspace = get_current_workspace()
-    
     # Handle simplified side-based format
     if isinstance(occlusion_region, tuple) and len(occlusion_region) == 2:
         side, size = occlusion_region
         if isinstance(side, str):
             # Convert side-based format to coordinates
-            screen_width, screen_height = get_screen_dimensions()
+            monitor = next(
+                (
+                    monitor
+                    for monitor in monitors
+                    if monitor.get("activeWorkspace", {}).get("id") == workspace
+                ),
+                monitors[0] if monitors else {},
+            )
+            screen_width = monitor.get("width", 0)
+            screen_height = monitor.get("height", 0)
             
             if side.lower() == "bottom":
                 occlusion_region = (0, screen_height - size, screen_width, size)
@@ -92,17 +40,6 @@ def check_occlusion(occlusion_region, workspace=None):
     # Ensure occlusion_region is in the correct format (x, y, width, height)
     if not isinstance(occlusion_region, tuple) or len(occlusion_region) != 4:
         print(f"Invalid occlusion region format: {occlusion_region}")
-        return False
-
-    try:
-        result = subprocess.run(
-            ["hyprctl", "-j", "clients"],
-            capture_output=True,
-            text=True
-        )
-        clients = json.loads(result.stdout)
-    except Exception as e:
-        print(f"Error retrieving client windows: {e}")
         return False
 
     occ_x, occ_y, occ_width, occ_height = occlusion_region

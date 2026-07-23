@@ -15,7 +15,7 @@ from gi.repository import Gdk, Gio, GLib, Gtk
 import config.data as data
 import modules.icons as icons
 from modules.cavalcade import SpectrumRender
-from services.mpris import MprisPlayer, MprisPlayerManager
+from services.mpris import MprisPlayer, get_default_mpris_manager
 from widgets.circle_image import CircleImage
 
 vertical_mode = False
@@ -25,16 +25,18 @@ if data.PANEL_THEME == "Panel" and (
     vertical_mode = True
 
 WALL_EXIST = os.path.exists(os.path.expanduser("~/.current.wall"))
+MAX_ARTWORK_BYTES = 8 * 1024 * 1024
+SUPPORTED_ARTWORK_TYPES = {"image/gif", "image/jpeg", "image/png", "image/webp"}
 
 
 def get_player_icon_markup_by_name(player_name):
     if player_name:
         pn = player_name.lower()
-        if pn == "firefox" or pn == "plasma-browser-integration":
+        if "firefox" in pn or pn.startswith("zen") or pn == "plasma-browser-integration":
             return icons.firefox
-        elif pn == "spotify":
+        elif pn.startswith("spotify"):
             return icons.spotify
-        elif pn in ("chromium", "brave"):
+        elif "chromium" in pn or "brave" in pn:
             return icons.chromium
     return icons.disc
 
@@ -63,6 +65,8 @@ class PlayerBox(Box):
         )
         self.mpris_player = mpris_player
         self._progress_timer_id = None
+        self._artwork_generation = 0
+        self._artwork_url = None
 
         image_file = f"{data.HOME_DIR}/.current.wall"
         if not WALL_EXIST:
@@ -264,9 +268,14 @@ class PlayerBox(Box):
                 local_arturl = urllib.parse.unquote(parsed.path)
                 self._set_cover_image(local_arturl)
             elif parsed.scheme in ("http", "https"):
-                GLib.Thread.new(
-                    "download-artwork", self._download_and_set_artwork, mp.arturl
-                )
+                if mp.arturl != self._artwork_url:
+                    self._artwork_url = mp.arturl
+                    self._artwork_generation += 1
+                    GLib.Thread.new(
+                        "download-artwork",
+                        self._download_and_set_artwork,
+                        (mp.arturl, self._artwork_generation),
+                    )
             else:
                 self._set_cover_image(mp.arturl)
         else:
@@ -350,26 +359,45 @@ class PlayerBox(Box):
             monitor.connect("changed", self.on_wallpaper_changed)
             self._wallpaper_monitor = monitor
 
-    def _download_and_set_artwork(self, arturl):
+    def _download_and_set_artwork(self, request):
         """
         Download the artwork from the given URL asynchronously and update the cover image
         using GLib.idle_add to ensure UI updates occur on the main thread.
         """
+        arturl, generation = request
         try:
             parsed = urllib.parse.urlparse(arturl)
             suffix = os.path.splitext(parsed.path)[1] or ".png"
-            with urllib.request.urlopen(arturl) as response:
-                data = response.read()
+            with urllib.request.urlopen(arturl, timeout=10) as response:
+                content_type = response.headers.get_content_type()
+                if content_type not in SUPPORTED_ARTWORK_TYPES:
+                    raise ValueError(f"unsupported artwork type: {content_type}")
+                content_length = response.headers.get("Content-Length")
+                if content_length and int(content_length) > MAX_ARTWORK_BYTES:
+                    raise ValueError("artwork response too large")
+                image_data = response.read(MAX_ARTWORK_BYTES + 1)
+                if len(image_data) > MAX_ARTWORK_BYTES:
+                    raise ValueError("artwork response too large")
             temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
-            temp_file.write(data)
+            temp_file.write(image_data)
             temp_file.close()
             local_arturl = temp_file.name
         except Exception:
             local_arturl = f"{data.HOME_DIR}/.current.wall"
             if not WALL_EXIST:
                 local_arturl = get_relative_path("../assets/icons/player.png")
-        GLib.idle_add(self._set_cover_image, local_arturl)
+        GLib.idle_add(self._apply_downloaded_artwork, generation, local_arturl)
         return None
+
+    def _apply_downloaded_artwork(self, generation, local_arturl):
+        if generation == self._artwork_generation:
+            self._set_cover_image(local_arturl)
+        elif local_arturl.startswith(tempfile.gettempdir()):
+            try:
+                os.unlink(local_arturl)
+            except OSError:
+                pass
+        return False
 
     def update_play_pause_icon(self):
         if self.mpris_player.playback_status == "playing":
@@ -506,7 +534,7 @@ class Player(Box):
         )
         self.switcher.set_stack(self.player_stack)
         self.switcher.set_halign(Gtk.Align.CENTER)
-        self.mpris_manager = MprisPlayerManager()
+        self.mpris_manager = get_default_mpris_manager()
         players = self.mpris_manager.players
         if players:
             for p in players:
@@ -597,7 +625,7 @@ class Player(Box):
 
 
 class PlayerSmall(CenterBox):
-    def __init__(self):
+    def __init__(self, separated=False):
         super().__init__(
             name="player-small", orientation="h", h_align="fill", v_align="center"
         )
@@ -658,21 +686,43 @@ class PlayerSmall(CenterBox):
         )
         self.center_stack.set_visible_child(self.cavalcade_box)
 
-        self.mpris_small = CenterBox(
-            name="compact-mpris",
-            orientation="h",
-            h_expand=True,
-            h_align="fill",
-            v_align="center",
-            v_expand=False,
-            start_children=self.mpris_icon,
-            center_children=self.center_stack,
-            end_children=self.mpris_button,
-        )
+        if separated:
+            self.mpris_content_pill = CenterBox(
+                name="compact-mpris-content",
+                orientation="h",
+                h_expand=True,
+                h_align="fill",
+                v_align="center",
+                v_expand=False,
+                center_children=self.center_stack,
+                end_children=self.mpris_button,
+            )
+            self.mpris_small = Box(
+                name="compact-mpris",
+                orientation="h",
+                spacing=8,
+                h_expand=True,
+                h_align="fill",
+                v_align="center",
+                children=[self.mpris_icon, self.mpris_content_pill],
+            )
+        else:
+            self.mpris_content_pill = None
+            self.mpris_small = CenterBox(
+                name="compact-mpris",
+                orientation="h",
+                h_expand=True,
+                h_align="fill",
+                v_align="center",
+                v_expand=False,
+                start_children=self.mpris_icon,
+                center_children=self.center_stack,
+                end_children=self.mpris_button,
+            )
 
         self.add(self.mpris_small)
 
-        self.mpris_manager = MprisPlayerManager()
+        self.mpris_manager = get_default_mpris_manager()
         self.mpris_player = None
 
         self.current_index = 0

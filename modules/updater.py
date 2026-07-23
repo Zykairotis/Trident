@@ -607,15 +607,13 @@ def launch_update_window(latest_version, changelog, pkg_update, is_standalone_mo
     win.show_all()
 
 
-def check_for_updates():
+def check_for_updates(force=False):
     """
     Public function for module: starts the update check in a background thread.
     This will run with force=False by default.
     """
-    # _initiate_update_check_flow's 'force' parameter defaults to False,
-    # so passing args=(False,) correctly sets is_standalone_mode=False and force=False.
     thread = threading.Thread(
-        target=_initiate_update_check_flow, args=(False,), daemon=True
+        target=_initiate_update_check_flow, args=(False, force), daemon=True
     )
     thread.start()
 

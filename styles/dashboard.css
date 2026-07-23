@@ -1,24 +1,21 @@
-#box-1,
-#box-2,
-#box-3,
 #box-x {
   border-radius: 20px;
   background-color: var(--surface);
 }
 
-#container-1,
-#container-2,
-#container-3 {
+#void-layout,
+#void-main-column,
+#void-controls-row,
+#void-details-row {
   border-radius: 20px;
 }
 
-#container-sub-1 {
-  /* min-width: 750px; */
+#void-layout {
+  min-width: 900px;
 }
 
-#box-3 {
-  min-width: 88px;
-  /*min-height: 226px;*/
+#void-layout > #player {
+  min-width: 208px;
 }
 
 #box-x {

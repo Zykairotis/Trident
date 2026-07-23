@@ -139,6 +139,11 @@ accept: str = "&#xea5e;"
 cancel: str = "&#xeb55;"
 trash: str = "&#xeb41;"
 
+# Kanban / secrets
+eye: str = "&#xea9a;"
+eye_off: str = "&#xecf0;"
+copy: str = "&#xea7a;"
+
 # Config
 config: str = "&#xeb20;"
 

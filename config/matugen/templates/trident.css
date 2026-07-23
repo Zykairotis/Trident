@@ -29,4 +29,10 @@
   --cyan: {{colors.cyan.default.hex}};
   --cyan-dim: {{colors.cyan.default.hex | set_lightness: -10.0}};
   --white: {{colors.white.default.hex}};
+  --glass-compact-bg: alpha(var(--surface), 0.34);
+  --glass-shell-bg: alpha(var(--surface), 0.26);
+  --glass-card-bg: alpha(var(--surface), 0.14);
+  --glass-module-bg: alpha(var(--surface), 0.22);
+  --glass-control-bg: alpha(var(--surface-bright), 0.40);
+  --glass-popup-bg: alpha(var(--surface), 0.70);
 }

@@ -1,0 +1,580 @@
+/*
+ * Trident Glass for Obsidian
+ * Generated from ~/.config/trident/styles/colors.css — do not edit directly.
+ * Direction: editorial workspace, warm mineral glass, restrained depth.
+ */
+
+body.theme-dark {
+  --trident-background: @@BACKGROUND@@;
+  --trident-background-rgb: @@BACKGROUND_RGB@@;
+  --trident-surface: @@SURFACE@@;
+  --trident-surface-rgb: @@SURFACE_RGB@@;
+  --trident-bright: @@SURFACE_BRIGHT@@;
+  --trident-bright-rgb: @@SURFACE_BRIGHT_RGB@@;
+  --trident-foreground: @@FOREGROUND@@;
+  --trident-foreground-rgb: @@FOREGROUND_RGB@@;
+  --trident-primary: @@PRIMARY@@;
+  --trident-primary-rgb: @@PRIMARY_RGB@@;
+  --trident-secondary: @@SECONDARY@@;
+  --trident-tertiary: @@TERTIARY@@;
+  --trident-outline: @@OUTLINE@@;
+  --trident-outline-rgb: @@OUTLINE_RGB@@;
+  --trident-error: @@ERROR@@;
+
+  --background-primary: rgba(var(--trident-surface-rgb), 0.38);
+  --background-primary-alt: rgba(var(--trident-bright-rgb), 0.25);
+  --background-secondary: rgba(var(--trident-surface-rgb), 0.54);
+  --background-secondary-alt: rgba(var(--trident-bright-rgb), 0.31);
+  --background-modifier-form-field: rgba(var(--trident-bright-rgb), 0.40);
+  --background-modifier-form-field-highlighted: rgba(var(--trident-bright-rgb), 0.58);
+  --background-modifier-border: rgba(var(--trident-foreground-rgb), 0.10);
+  --background-modifier-border-hover: rgba(var(--trident-foreground-rgb), 0.18);
+  --background-modifier-border-focus: rgba(var(--trident-primary-rgb), 0.48);
+  --background-modifier-hover: rgba(var(--trident-bright-rgb), 0.30);
+  --background-modifier-active-hover: rgba(var(--trident-primary-rgb), 0.17);
+  --background-modifier-success: @@GREEN@@;
+  --background-modifier-error: @@ERROR@@;
+  --background-modifier-error-hover: @@ERROR_DIM@@;
+  --background-modifier-cover: rgba(var(--trident-background-rgb), 0.64);
+
+  --text-normal: var(--trident-foreground);
+  --text-muted: color-mix(in srgb, var(--trident-outline) 62%, var(--trident-foreground));
+  --text-faint: color-mix(in srgb, var(--trident-outline) 82%, var(--trident-surface));
+  --text-on-accent: @@ON_PRIMARY@@;
+  --text-accent: var(--trident-primary);
+  --text-accent-hover: color-mix(in srgb, var(--trident-primary) 80%, white);
+  --text-selection: rgba(var(--trident-primary-rgb), 0.24);
+  --text-highlight-bg: color-mix(in srgb, @@YELLOW@@ 30%, transparent);
+  --text-error: var(--trident-error);
+  --text-success: @@GREEN@@;
+
+  --interactive-normal: rgba(var(--trident-bright-rgb), 0.38);
+  --interactive-hover: rgba(var(--trident-bright-rgb), 0.57);
+  --interactive-accent: var(--trident-primary);
+  --interactive-accent-hover: color-mix(in srgb, var(--trident-primary) 82%, white);
+  --interactive-accent-rgb: var(--trident-primary-rgb);
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: rgba(var(--trident-outline-rgb), 0.28);
+  --scrollbar-active-thumb-bg: rgba(var(--trident-primary-rgb), 0.45);
+
+  --titlebar-background: rgba(var(--trident-surface-rgb), 0.38);
+  --titlebar-background-focused: rgba(var(--trident-surface-rgb), 0.48);
+  --tab-container-background: transparent;
+  --tab-text-color-focused-active: var(--trident-foreground);
+  --tab-outline-color: rgba(var(--trident-foreground-rgb), 0.08);
+  --divider-color: rgba(var(--trident-foreground-rgb), 0.09);
+  --divider-color-hover: rgba(var(--trident-primary-rgb), 0.38);
+  --icon-color: var(--text-muted);
+  --icon-color-hover: var(--trident-foreground);
+  --icon-color-active: var(--trident-primary);
+  --nav-item-color-active: var(--trident-foreground);
+  --nav-item-background-active: rgba(var(--trident-primary-rgb), 0.15);
+  --nav-item-background-hover: rgba(var(--trident-bright-rgb), 0.28);
+  --nav-indentation-guide-color: rgba(var(--trident-outline-rgb), 0.25);
+
+  --link-color: var(--trident-primary);
+  --link-color-hover: color-mix(in srgb, var(--trident-primary) 76%, white);
+  --link-unresolved-color: var(--trident-secondary);
+  --tag-color: var(--trident-primary);
+  --tag-background: rgba(var(--trident-primary-rgb), 0.12);
+  --tag-background-hover: rgba(var(--trident-primary-rgb), 0.22);
+  --code-normal: var(--trident-secondary);
+  --code-background: rgba(var(--trident-background-rgb), 0.38);
+
+  --h1-color: var(--trident-foreground);
+  --h2-color: color-mix(in srgb, var(--trident-primary) 72%, var(--trident-foreground));
+  --h3-color: var(--trident-secondary);
+  --h4-color: var(--trident-tertiary);
+  --h5-color: color-mix(in srgb, var(--trident-outline) 50%, var(--trident-foreground));
+  --h6-color: var(--trident-outline);
+  --h1-size: 2.1em;
+  --h2-size: 1.55em;
+  --h3-size: 1.25em;
+  --h1-weight: 650;
+  --h2-weight: 620;
+  --h3-weight: 600;
+
+  --font-interface-theme: "Roboto Condensed", "Roboto", sans-serif;
+  --font-text-theme: "Roboto", sans-serif;
+  --font-monospace-theme: "JetBrains Mono", monospace;
+  --font-interface: var(--font-interface-theme);
+  --font-text: var(--font-text-theme);
+  --font-monospace: var(--font-monospace-theme);
+  --radius-s: 7px;
+  --radius-m: 11px;
+  --radius-l: 16px;
+  --input-radius: 9px;
+  --button-radius: 9px;
+  --modal-radius: 18px;
+  --tab-radius-active: 9px;
+  --anim-duration-fast: 110ms;
+  --anim-duration-moderate: 180ms;
+  --anim-duration-slow: 260ms;
+  --anim-motion-baseline: cubic-bezier(0.22, 0.72, 0.18, 1);
+  --trident-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --trident-ease-spring: cubic-bezier(0.2, 0.9, 0.25, 1.18);
+  --file-line-width: 780px;
+}
+
+/* Electron/XWayland needs one continuously painted base surface. Making every
+ * root transparent causes stale scroll damage to remain visible as text
+ * trails. Glass is provided by the compositor and the child material layers. */
+html,
+body {
+  background: var(--trident-background) !important;
+}
+
+.app-container {
+  isolation: isolate;
+  contain: paint;
+  background: rgba(var(--trident-surface-rgb), 0.96) !important;
+}
+
+.horizontal-main-container,
+.workspace {
+  background: rgba(var(--trident-surface-rgb), 0.72) !important;
+}
+
+.workspace-split,
+.workspace-tabs,
+.workspace-tab-container,
+.workspace-leaf {
+  background-color: transparent !important;
+}
+
+body {
+  letter-spacing: 0.005em;
+}
+
+.workspace-leaf-content,
+.view-content {
+  background: rgba(var(--trident-surface-rgb), 0.58) !important;
+}
+
+/* A quiet top rail with a fine mineral edge. */
+.titlebar,
+.workspace-ribbon {
+  background: rgba(var(--trident-surface-rgb), 0.50) !important;
+  border-color: rgba(var(--trident-foreground-rgb), 0.09) !important;
+  box-shadow: none !important;
+}
+
+.workspace-sidedock-vault-profile {
+  background: rgba(var(--trident-surface-rgb), 0.24);
+  border-top: 1px solid rgba(var(--trident-foreground-rgb), 0.08);
+}
+
+.workspace-split.mod-left-split,
+.workspace-split.mod-right-split {
+  background: rgba(var(--trident-surface-rgb), 0.30) !important;
+}
+
+.workspace-split.mod-root {
+  background: rgba(var(--trident-surface-rgb), 0.12) !important;
+  padding: 6px 7px 7px;
+  gap: 6px;
+}
+
+.workspace-split.mod-root .workspace-tabs {
+  overflow: hidden;
+  border: 1px solid rgba(var(--trident-foreground-rgb), 0.08);
+  border-radius: 15px;
+  background: rgba(var(--trident-surface-rgb), 0.20) !important;
+}
+
+.workspace-tab-header-container {
+  min-height: 40px;
+  padding: 4px 6px 0;
+  background: rgba(var(--trident-surface-rgb), 0.32) !important;
+  border-bottom: 1px solid rgba(var(--trident-foreground-rgb), 0.07);
+}
+
+.workspace-tab-header {
+  margin: 0 2px 4px;
+  border-radius: 9px;
+  transition:
+    background-color 160ms var(--trident-ease-out),
+    color 140ms ease-out,
+    transform 180ms var(--trident-ease-spring),
+    box-shadow 180ms ease-out;
+}
+
+.workspace-tab-header:hover {
+  background: rgba(var(--trident-bright-rgb), 0.30);
+  transform: translateY(-1px);
+}
+
+.workspace-tab-header.is-active {
+  background: rgba(var(--trident-primary-rgb), 0.13) !important;
+  box-shadow: inset 0 0 0 1px rgba(var(--trident-primary-rgb), 0.21);
+  transform: translateY(0);
+}
+
+.workspace-tab-header.is-active::before,
+.workspace-tab-header.is-active::after {
+  display: none;
+}
+
+.workspace-tab-header-inner-title {
+  font-family: var(--font-interface);
+  font-size: 12.5px;
+  font-weight: 550;
+}
+
+/* Reading surface: translucent enough to belong to the desktop, dense enough to write in. */
+.markdown-source-view,
+.markdown-reading-view,
+.empty-state,
+.canvas-wrapper {
+  background: rgba(var(--trident-surface-rgb), 0.24) !important;
+}
+
+.markdown-source-view.mod-cm6 .cm-scroller,
+.markdown-preview-view {
+  padding-top: 3.4vh;
+  padding-bottom: 12vh;
+}
+
+.markdown-source-view.mod-cm6 .cm-content,
+.markdown-preview-sizer {
+  line-height: 1.72;
+}
+
+.inline-title {
+  margin-bottom: 1.5rem;
+  color: var(--trident-foreground);
+  font-family: "Roboto Condensed", var(--font-interface);
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.markdown-rendered h1,
+.markdown-rendered h2,
+.markdown-rendered h3,
+.HyperMD-header {
+  font-family: "Roboto Condensed", var(--font-interface);
+  letter-spacing: -0.012em;
+}
+
+.markdown-rendered h2 {
+  padding-bottom: 0.28em;
+  border-bottom: 1px solid rgba(var(--trident-primary-rgb), 0.18);
+}
+
+.markdown-rendered blockquote {
+  margin-inline: 0;
+  padding: 0.9em 1.1em;
+  color: color-mix(in srgb, var(--trident-foreground) 84%, var(--trident-outline));
+  background: rgba(var(--trident-bright-rgb), 0.19);
+  border: 1px solid rgba(var(--trident-foreground-rgb), 0.08);
+  border-left: 3px solid rgba(var(--trident-primary-rgb), 0.70);
+  border-radius: 4px 12px 12px 4px;
+}
+
+.markdown-rendered pre,
+.cm-line.HyperMD-codeblock {
+  background: rgba(var(--trident-background-rgb), 0.43) !important;
+}
+
+.markdown-rendered pre {
+  padding: 1.1em 1.2em;
+  border: 1px solid rgba(var(--trident-foreground-rgb), 0.08);
+  border-radius: 12px;
+}
+
+code,
+.cm-inline-code {
+  font-family: "JetBrains Mono", monospace !important;
+  font-size: 0.88em;
+}
+
+.markdown-rendered table {
+  overflow: hidden;
+  border: 1px solid rgba(var(--trident-foreground-rgb), 0.10);
+  border-radius: 12px;
+}
+
+.markdown-rendered th {
+  background: rgba(var(--trident-bright-rgb), 0.28);
+  color: var(--trident-foreground);
+  font-family: var(--font-interface);
+  font-weight: 600;
+}
+
+.markdown-rendered tr:nth-child(even) td {
+  background: rgba(var(--trident-bright-rgb), 0.08);
+}
+
+/* Navigation reads as a list, not a pile of buttons. */
+.nav-file-title,
+.nav-folder-title,
+.tree-item-self,
+.search-result-file-title {
+  margin: 1px 5px;
+  padding-block: 5px;
+  border-radius: 8px;
+  transition:
+    background-color 140ms var(--trident-ease-out),
+    color 120ms ease-out,
+    transform 170ms var(--trident-ease-spring);
+}
+
+.nav-file-title:hover,
+.nav-folder-title:hover,
+.tree-item-self:hover,
+.search-result-file-title:hover {
+  transform: translateX(2px);
+}
+
+.nav-file-title.is-active,
+.tree-item-self.is-active {
+  color: var(--trident-foreground);
+  background: rgba(var(--trident-primary-rgb), 0.14) !important;
+  box-shadow: inset 2px 0 0 rgba(var(--trident-primary-rgb), 0.78);
+}
+
+.nav-folder-title-content {
+  font-family: var(--font-interface);
+  font-weight: 560;
+}
+
+/* Controls and transient surfaces use stronger material for legibility. */
+.modal,
+.prompt,
+.popover,
+.menu,
+.suggestion-container,
+.hover-popover,
+.markdown-embed,
+.internal-embed {
+  background: rgba(var(--trident-surface-rgb), 0.88) !important;
+  border: 1px solid rgba(var(--trident-foreground-rgb), 0.13) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.28) !important;
+  contain: paint;
+}
+
+.modal-bg {
+  background: rgba(var(--trident-background-rgb), 0.48) !important;
+}
+
+input,
+textarea,
+select,
+button,
+.dropdown,
+.search-input-container input,
+.prompt-input {
+  border: 1px solid rgba(var(--trident-foreground-rgb), 0.10) !important;
+  box-shadow: none !important;
+  transition:
+    background-color 150ms var(--trident-ease-out),
+    border-color 150ms ease-out,
+    color 120ms ease-out,
+    box-shadow 170ms ease-out,
+    transform 150ms var(--trident-ease-spring);
+}
+
+button:hover,
+.clickable-icon:hover,
+.workspace-ribbon .side-dock-ribbon-action:hover {
+  transform: translateY(-1px);
+}
+
+button:active,
+.clickable-icon:active,
+.workspace-ribbon .side-dock-ribbon-action:active {
+  transform: scale(0.94);
+  transition-duration: 70ms;
+}
+
+.clickable-icon,
+.workspace-ribbon .side-dock-ribbon-action {
+  transition:
+    background-color 140ms var(--trident-ease-out),
+    color 120ms ease-out,
+    transform 170ms var(--trident-ease-spring);
+}
+
+input:focus,
+textarea:focus,
+.prompt-input:focus {
+  border-color: rgba(var(--trident-primary-rgb), 0.52) !important;
+  box-shadow: 0 0 0 3px rgba(var(--trident-primary-rgb), 0.09) !important;
+}
+
+.suggestion-item,
+.menu-item {
+  margin: 2px 5px;
+  border-radius: 8px;
+  transition:
+    background-color 120ms var(--trident-ease-out),
+    color 100ms ease-out,
+    transform 150ms var(--trident-ease-spring);
+}
+
+.suggestion-item:hover,
+.menu-item:not(.is-disabled):not(.is-label):hover {
+  transform: translateX(2px);
+}
+
+.suggestion-item.is-selected,
+.menu-item.selected:not(.is-disabled):not(.is-label) {
+  background: rgba(var(--trident-primary-rgb), 0.16) !important;
+}
+
+.status-bar {
+  right: 12px;
+  bottom: 10px;
+  padding: 3px 9px;
+  background: rgba(var(--trident-surface-rgb), 0.68);
+  border: 1px solid rgba(var(--trident-foreground-rgb), 0.09);
+  border-radius: 10px;
+  box-shadow: none;
+  opacity: 0.78;
+  transform: translateY(2px);
+  transition:
+    opacity 180ms ease-out,
+    transform 200ms var(--trident-ease-out),
+    border-color 160ms ease-out;
+}
+
+.status-bar:hover {
+  opacity: 1;
+  transform: translateY(0);
+  border-color: rgba(var(--trident-primary-rgb), 0.18);
+}
+
+/* Callouts carry semantic color without becoming opaque blocks. */
+.callout {
+  background: color-mix(in srgb, rgb(var(--callout-color)) 10%, transparent);
+  border: 1px solid color-mix(in srgb, rgb(var(--callout-color)) 30%, transparent);
+  border-radius: 12px;
+}
+
+.callout-title {
+  font-family: var(--font-interface);
+  letter-spacing: 0.015em;
+}
+
+/* Canvas and graph retain depth while remaining palette-aware. */
+.canvas-node-container {
+  background: rgba(var(--trident-surface-rgb), 0.78) !important;
+  border: 1px solid rgba(var(--trident-foreground-rgb), 0.12) !important;
+  border-radius: 14px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12) !important;
+  contain: paint;
+  transition:
+    border-color 160ms ease-out,
+    box-shadow 200ms var(--trident-ease-out),
+    background-color 180ms ease-out;
+}
+
+.canvas-node.is-selected .canvas-node-container {
+  border-color: rgba(var(--trident-primary-rgb), 0.72) !important;
+  box-shadow: 0 0 0 2px rgba(var(--trident-primary-rgb), 0.13) !important;
+}
+
+.graph-view.color-fill { color: var(--trident-primary); }
+.graph-view.color-fill-tag { color: var(--trident-tertiary); }
+.graph-view.color-fill-attachment { color: var(--trident-secondary); }
+.graph-view.color-line { color: rgba(var(--trident-outline-rgb), 0.36); }
+
+/* Plugin compatibility: Make.md, Dataview and calendar inherit the material system. */
+.mk-main-menu,
+.mk-space-body,
+.mk-flowspace,
+.dataview.table-view-table,
+.calendar-container {
+  --background-primary: rgba(var(--trident-surface-rgb), 0.30);
+  --background-secondary: rgba(var(--trident-surface-rgb), 0.48);
+}
+
+.beautitab {
+  background-color: transparent !important;
+}
+
+/* Motion is deliberately limited to discrete chrome. Editor lines, preview
+ * content and scrolling containers never animate, preventing paint trails. */
+.modal,
+.prompt {
+  animation: trident-dialog-in 220ms var(--trident-ease-out) both;
+  transform-origin: center 28%;
+}
+
+.menu,
+.suggestion-container,
+.popover,
+.hover-popover {
+  animation: trident-popover-in 160ms var(--trident-ease-out) both;
+  transform-origin: top center;
+}
+
+.notice {
+  animation: trident-notice-in 240ms var(--trident-ease-out) both;
+}
+
+input[type="checkbox"] {
+  transition:
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    transform 170ms var(--trident-ease-spring);
+}
+
+input[type="checkbox"]:checked {
+  transform: scale(1.04);
+}
+
+.markdown-rendered a,
+.cm-hmd-internal-link,
+.cm-link {
+  text-decoration-color: rgba(var(--trident-primary-rgb), 0.35);
+  text-underline-offset: 0.16em;
+  transition:
+    color 130ms ease-out,
+    text-decoration-color 160ms ease-out,
+    text-underline-offset 180ms var(--trident-ease-out);
+}
+
+.markdown-rendered a:hover,
+.cm-hmd-internal-link:hover,
+.cm-link:hover {
+  text-decoration-color: var(--trident-primary);
+  text-underline-offset: 0.24em;
+}
+
+@keyframes trident-dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes trident-popover-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes trident-notice-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+::selection {
+  background: rgba(var(--trident-primary-rgb), 0.25);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--trident-outline-rgb), 0.28) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

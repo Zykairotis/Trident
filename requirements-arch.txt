@@ -1,0 +1,87 @@
+# Trident — Arch Linux packages (pacman + AUR)
+# Install with an AUR helper, e.g.:
+#   paru -S --needed -- $(grep -v '^#' requirements-arch.txt | grep -v '^$')
+# Or use ./install.sh which installs this set automatically.
+#
+# Prefix: official repos unless noted (AUR).
+
+# === Core shell / Fabric ===
+python-fabric-git          # AUR — Fabric framework
+fabric-cli-git             # AUR — fabric-cli IPC
+gray-git                   # AUR — system tray (Gray GObject)
+python-gobject
+gobject-introspection
+vte3
+
+# === Python modules (system packages; can also use requirements.txt in a venv) ===
+python-setproctitle
+python-psutil
+python-requests
+python-toml
+python-ijson
+python-pillow
+python-numpy
+python-pywayland
+python-watchdog
+# loguru: often pulled by fabric; or pip install loguru
+
+# === Hyprland ecosystem (required host) ===
+# hyprland                 # install via your preferred method
+hypridle
+hyprlock
+hyprpicker
+hyprshot
+hyprsunset
+# grimblast-git            # AUR optional alternative to hyprshot
+
+# === Desktop integration ===
+uwsm
+swww-git                   # AUR — wallpaper daemon
+# swww                     # if available in repos instead of swww-git
+matugen-bin                # AUR — Material You color generation
+cliphist
+wl-clipboard
+libnotify
+xdg-utils
+upower
+power-profiles-daemon
+playerctl
+brightnessctl
+networkmanager             # NM GObject bindings used via gir
+# libnm / networkmanager already provide GIR NM-1.0
+
+# === Audio / visualizer ===
+cava
+# pipewire pipewire-pulse wireplumber  # recommended audio stack
+
+# === Bluetooth ===
+gnome-bluetooth-3.0
+# bluez bluez-utils
+
+# === Screenshots / OCR / color / record ===
+imagemagick
+tesseract
+# tesseract-data-eng
+swappy
+gpu-screen-recorder        # AUR or community
+nvtop
+
+# === Tools used by features ===
+tmux
+curl
+git
+unzip
+wlinhibit                  # AUR — optional idle inhibit helper
+wtype                      # Wayland type (Kanban shift-paste)
+# ydotool                  # optional fallback for paste
+
+# === Fonts ===
+noto-fonts-emoji
+cantarell-fonts
+ttf-nerd-fonts-symbols-mono
+ttf-jost
+# otf-nothing-font-git     # AUR optional
+webp-pixbuf-loader
+
+# === Optional browser MPRIS (media + cava integration) ===
+# plasma-browser-integration

@@ -16,7 +16,7 @@ from modules.notifications import NotificationHistory
 from modules.player import Player
 
 
-class Widgets(Box):
+class VoidOverview(Box):
     def __init__(self, **kwargs):
         super().__init__(
             name="dash-widgets",
@@ -27,6 +27,7 @@ class Widgets(Box):
             visible=True,
             all_visible=True,
         )
+        self.add_style_class("void-overview")
 
         vertical_layout = False
         if data.PANEL_THEME == "Panel" and (
@@ -43,23 +44,6 @@ class Widgets(Box):
 
         self.buttons = Buttons(widgets=self)
         self.bluetooth = BluetoothConnections(widgets=self)
-
-        self.box_1 = Box(
-            name="box-1",
-            h_expand=True,
-            v_expand=True,
-        )
-
-        self.box_2 = Box(
-            name="box-2",
-            h_expand=True,
-            v_expand=True,
-        )
-
-        self.box_3 = Box(
-            name="box-3",
-            v_expand=True,
-        )
 
         self.controls = ControlSliders()
 
@@ -95,7 +79,7 @@ class Widgets(Box):
         if not vertical_layout:
             self.children_1 = [
                 Box(
-                    name="container-sub-1",
+                    name="void-details-row",
                     h_expand=True,
                     v_expand=True,
                     spacing=8,
@@ -114,7 +98,7 @@ class Widgets(Box):
             ]
 
         self.container_1 = Box(
-            name="container-1",
+            name="void-controls-row",
             h_expand=True,
             v_expand=True,
             orientation="h" if not vertical_layout else "v",
@@ -123,7 +107,7 @@ class Widgets(Box):
         )
 
         self.container_2 = Box(
-            name="container-2",
+            name="void-main-column",
             h_expand=True,
             v_expand=True,
             orientation="v",
@@ -146,7 +130,7 @@ class Widgets(Box):
             ]
 
         self.container_3 = Box(
-            name="container-3",
+            name="void-layout",
             h_expand=True,
             v_expand=True,
             orientation="h",
@@ -163,4 +147,10 @@ class Widgets(Box):
         self.applet_stack.set_visible_child(self.notification_history)
 
     def show_network_applet(self):
-        self.notch.open_notch("network_applet")
+        # Switch applet in-place (same as show_bt). Do not route through
+        # open_notch("network_applet") — that path toggles closed on a second
+        # click and dismisses the whole dashboard (Escape-like).
+        self.applet_stack.set_visible_child(self.network_connections)
+
+
+Widgets = VoidOverview

@@ -21,6 +21,7 @@ from modules.dock import Dock
 from modules.metrics import Battery, MetricsSmall, NetworkApplet
 from modules.systemprofiles import Systemprofiles
 from modules.systemtray import SystemTray
+from modules.agent_session_bar import AgentSessionBar
 from modules.weather import Weather
 from widgets.wayland import WaylandWindow as Window
 
@@ -50,11 +51,14 @@ class Bar(Window):
     def __init__(self, **kwargs):
         super().__init__(
             name="bar",
+            title="trident-bar",
             layer="top",
             exclusivity="auto",
             visible=True,
             all_visible=True,
         )
+        if data.GLASS_ENABLED:
+            self.add_style_class("glass-enabled")
 
         self.anchor_var = ""
         self.margin_var = ""
@@ -91,6 +95,7 @@ class Bar(Window):
         self.set_margin(self.margin_var)
 
         self.notch = kwargs.get("notch", None)
+        self.agent_deck = kwargs.get("agent_deck")
         self.component_visibility = data.BAR_COMPONENTS_VISIBILITY
 
         self.dock_instance = None
@@ -290,6 +295,12 @@ class Bar(Window):
             ],
         )
 
+        self.agent_session_lane = (
+            AgentSessionBar(self.agent_deck)
+            if self.agent_deck and not data.VERTICAL
+            else Box()
+        )
+
         self.h_start_children = [
             self.button_apps,
             self.ws_container,
@@ -298,6 +309,7 @@ class Bar(Window):
         ]
 
         self.h_end_children = [
+            self.agent_session_lane,
             self.boxed_revealer_right,
             self.battery,
             self.systray,
@@ -312,6 +324,7 @@ class Bar(Window):
             self.systray,
             self.control,
             self.sysprofiles,
+            self.agent_session_lane,
             self.network,
             self.button_tools,
         ]
@@ -427,14 +440,33 @@ class Bar(Window):
             self.metrics,
             self.systray,
             self.control,
+            self.sysprofiles,
         ]
         if self.integrated_dock_widget:
             self.themed_children.append(self.integrated_dock_widget)
 
         current_theme = data.BAR_THEME
-        theme_classes = ["pills", "dense", "edge", "edgecenter"]
-        for tc in theme_classes:
-            self.bar_inner.remove_style_class(tc)
+        state_classes = [
+            "pills",
+            "dense",
+            "edge",
+            "edgecenter",
+            "top",
+            "bottom",
+            "left",
+            "right",
+            "vertical",
+        ]
+        for state_class in state_classes:
+            self.bar_inner.remove_style_class(state_class)
+
+        # Theme changes can happen without reconstructing every module. Clear
+        # the old inversion state before applying the new theme so an opaque
+        # Dense/Edge child cannot survive after switching back to Pills.
+        for child in self.themed_children:
+            style_context = child.get_style_context()
+            style_context.remove_class("invert")
+            style_context.add_class("glass-module")
 
         self.style = None
         match current_theme:
