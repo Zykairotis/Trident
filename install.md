@@ -132,9 +132,9 @@ chmod +x ~/.config/trident/scripts/*.sh
 
 ---
 
-## 3. Quick install (Arch)
+## 3. Quick install
 
-One-liner (also works as an update):
+Arch, Ubuntu, and Debian-family installs:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Zykairotis/Trident/main/install.sh | bash
@@ -142,15 +142,15 @@ curl -fsSL https://raw.githubusercontent.com/Zykairotis/Trident/main/install.sh 
 
 What `install.sh` does:
 
-1. Installs `paru` if neither `yay` nor `paru` exists  
-2. Clones/updates `~/.config/trident`  
-3. Installs AUR/pacman packages (Fabric, gray, Hypr tools, Python, fonts helpers, …)  
-4. Installs Zed Sans + copies Tabler Icons into `~/.fonts`  
-5. Runs `config/config.py`  
-6. Starts Trident via `uwsm`  
-7. Sets a fallback wallpaper at `~/.current.wall`  
+1. Uses an existing checkout without overwriting local changes; clean checkouts update with `git pull --ff-only`.
+2. Installs packages through `paru`/`yay` on Arch or `apt` on Debian-family systems.
+3. Creates a repo-local venv on Debian-family systems and installs Python dependencies.
+4. Installs fonts under `${XDG_DATA_HOME:-~/.local/share}/fonts`.
+5. Adds one Trident source directive to Hyprland and scans recursively sourced configs for key conflicts.
+6. Preserves conflicting user binds and moves only Agent Deck from `Super+Shift+A` to the first free fallback.
+7. Creates `~/.current.wall` only when it does not exist. It does not launch Settings or replace Hypridle/Hyprlock configs.
 
-Then source Hyprland config (see [§9](#9-hyprland-integration)).
+Existing checkout with local work is never pulled automatically. Install `paru` or `yay` before running on Arch. Set `TRIDENT_SKIP_PACKAGES=1` only when dependencies are already installed manually.
 
 > If the bar is transparent, open **Notch → Wallpapers** and pick a wallpaper so matugen regenerates colors.
 
@@ -213,14 +213,13 @@ Point Hyprland `exec-once` at the venv interpreter (see `config/hypr/trident.con
 
 ```bash
 # Zed Sans
-mkdir -p ~/.fonts/zed-sans
+mkdir -p ~/.local/share/fonts/zed-sans
 curl -L -o /tmp/zed-sans.zip \
   https://github.com/zed-industries/zed-fonts/releases/download/1.2.0/zed-sans-1.2.0.zip
-unzip -o /tmp/zed-sans.zip -d ~/.fonts/zed-sans
+unzip -o /tmp/zed-sans.zip -d ~/.local/share/fonts/zed-sans
 
 # Tabler Icons (shipped with repo)
-mkdir -p ~/.fonts/tabler-icons
-cp -r ~/.config/trident/assets/fonts/* ~/.fonts/
+cp -r ~/.config/trident/assets/fonts/* ~/.local/share/fonts/
 fc-cache -fv
 ```
 
@@ -394,8 +393,8 @@ PY
 
 | Font | Why | Install |
 | --- | --- | --- |
-| **Tabler Icons** | UI icon font (`modules/icons.py`) | Copied from `assets/fonts/` → `~/.fonts/` |
-| **Zed Sans** | UI sans | Download zip → `~/.fonts/zed-sans` |
+| **Tabler Icons** | UI icon font (`modules/icons.py`) | Copied from `assets/fonts/` → `${XDG_DATA_HOME:-~/.local/share}/fonts/` |
+| **Zed Sans** | UI sans | Download zip → `${XDG_DATA_HOME:-~/.local/share}/fonts/zed-sans` |
 | **Noto Color Emoji** | Emoji picker / labels | Distro `noto-fonts-emoji` / `fonts-noto-color-emoji` |
 | **Cantarell** | Fallback UI | Distro package |
 | **Nerd Fonts Symbols** | Extra symbols | `ttf-nerd-fonts-symbols-mono` etc. |
@@ -440,8 +439,11 @@ exec = pgrep -x hypridle >/dev/null || uwsm app -- hypridle
 | `Super+Shift+B` | Reload CSS |
 | `Super+Ctrl+I` | UI Debug picker |
 | `Super+I` | Settings GUI |
+| `Super+Shift+A` | Agent Deck session picker |
 
-Edit binds via **Settings** or regenerate through `config/settings_utils.py`.
+Edit binds via **Settings** or regenerate through `config/settings_utils.py`. Installer follows recursive `source =` directives, detects `bind`, `binde`, `bindl`, `bindm`, and related variants, and never rewrites a conflicting user bind.
+
+Agent Deck integration is optional. Install `agent-deck` separately and keep it on `PATH`. Tool labels/icons normalize Codex, Claude Code, OpenCode, Pi (including custom `piv` command), and Hermes sessions.
 
 **Backup** your existing `hypridle` / `hyprlock` configs before accepting Trident’s templates.
 
@@ -658,7 +660,7 @@ killall trident 2>/dev/null || true
 # rm -f ~/.kanban.json ~/.kanban.json.bak ~/.config/trident/kanban.db
 # rm -f ~/.current.wall
 # Remove Hyprland source line for trident.conf
-# Optional: remove fonts from ~/.fonts/zed-sans and tabler-icons
+# Optional: remove fonts from ~/.local/share/fonts/zed-sans and tabler-icons
 ```
 
 On Arch, remove packages you no longer need with `pacman -Rns` / your AUR helper (careful not to remove shared Hyprland deps).
@@ -672,7 +674,7 @@ On Arch, remove packages you no longer need with `pacman -Rns` / your AUR helper
 | [`requirements.txt`](requirements.txt) | pip Python deps |
 | [`requirements-arch.txt`](requirements-arch.txt) | Arch pacman/AUR list |
 | [`requirements-ubuntu.txt`](requirements-ubuntu.txt) | Ubuntu/Debian apt-oriented list |
-| [`install.sh`](install.sh) | Automated Arch installer |
+| [`install.sh`](install.sh) | Safe Arch and Debian-family installer |
 | [`config/hypr/trident.conf`](config/hypr/trident.conf) | Hyprland binds + exec |
 | [`README.md`](README.md) | Project overview |
 | [`docs/ui-debug.md`](docs/ui-debug.md) | UI debug picker |

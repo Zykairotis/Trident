@@ -40,6 +40,30 @@ def test_archflow_is_opaque_without_glass_and_translucent_when_enabled():
     assert ".glass-enabled #active-window-icon-pill" in glass_css
     assert "background-color: var(--glass-compact-bg);" in glass_css
 
+def test_active_window_button_does_not_paint_a_second_capsule():
+    notch_css = (ROOT / "styles/notch.css").read_text()
+    shadows_css = (ROOT / "styles/shadows.css").read_text()
+    base_rule = notch_css.split("#hyprland-window {", 1)[1].split("}", 1)[0]
+    assert "background-color: transparent;" in base_rule
+    assert "background-image: none;" in base_rule
+    assert "box-shadow: none;" in base_rule
+    assert "#notch-content," not in shadows_css
+    assert "#active-window-box.active-window-style-archflow #hyprland-window" in notch_css
+
+
+def test_archflow_opaque_material_matches_agent_strip():
+    notch_css = (ROOT / "styles/notch.css").read_text()
+    agent_css = (ROOT / "styles/agent_deck.css").read_text()
+    material = "background-color: alpha(var(--shadow), 0.92);"
+    assert notch_css.count(material) >= 2
+    assert material in agent_css
+
+
+def test_archflow_does_not_allocate_legacy_notch_corner_wings():
+    source = (ROOT / "modules/notch.py").read_text()
+    assert "start_children=None if is_archflow else self.corner_left" in source
+    assert "end_children=None if is_archflow else self.corner_right" in source
+
 
 def test_agent_session_strip_setting_is_persisted_and_applied():
     defaults = (ROOT / "config/settings_constants.py").read_text()

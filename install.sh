@@ -1,149 +1,108 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-set -e  # Exit immediately if a command fails
-set -u  # Treat unset variables as errors
-set -o pipefail  # Prevent errors in a pipeline from being masked
+set -euo pipefail
 
 REPO_URL="https://github.com/Zykairotis/Trident.git"
-INSTALL_DIR="$HOME/.config/trident"
-PACKAGES=(
-    brightnessctl
-    cava
-    cliphist
-    fabric-cli-git
-    gnome-bluetooth-3.0
-    gobject-introspection
-    gpu-screen-recorder
-    hypridle
-    hyprlock
-    hyprpicker
-    hyprshot
-    hyprsunset
-    imagemagick
-    libnotify
-    matugen-bin
-    noto-fonts-emoji
-    nvtop
-    playerctl
-    power-profiles-daemon
-    python-fabric-git
-    python-gobject
-    python-ijson
-    python-numpy
-    python-pillow
-    python-psutil
-    python-pywayland
-    python-requests
-    python-setproctitle
-    python-toml
-    python-watchdog
-    swappy
-    swww-git
-    tesseract
-    tmux
-    ttf-nerd-fonts-symbols-mono
-    unzip
-    upower
-    uwsm
-    vte3
-    webp-pixbuf-loader
-    wl-clipboard
-    wlinhibit
-    cantarell-fonts
-    ttf-jost
-    vte3
-    otf-nothing-font-git
-)
+INSTALL_DIR="${TRIDENT_INSTALL_DIR:-$HOME/.config/trident}"
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+FONT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
+TEMP_DIR=""
 
-# Prevent running as root
-if [ "$(id -u)" -eq 0 ]; then
-    echo "Please do not run this script as root."
-    exit 1
-fi
+cleanup() { [ -z "$TEMP_DIR" ] || rm -rf "$TEMP_DIR"; }
+trap cleanup EXIT
 
-aur_helper="paru"
+[ "$(id -u)" -ne 0 ] || { echo "Run as normal user, not root." >&2; exit 1; }
 
-PARU_EXISTS_INITIALLY=1
-
-# Check if yay exists, otherwise use paru
-if command -v yay &>/dev/null; then
-    aur_helper="yay"
-elif ! command -v paru &>/dev/null; then
-    PARU_EXISTS_INITIALLY=0
-    echo "Installing paru-bin..."
-    tmpdir=$(mktemp -d)
-    git clone --depth=1 https://aur.archlinux.org/paru-bin.git "$tmpdir/paru-bin"
-    sudo pacman -S --needed --noconfirm base-devel
-    (cd "$tmpdir/paru-bin" && makepkg -si --noconfirm)
-    rm -rf "$tmpdir"
-fi
-
-# Clone or update the repository
-if [ -d "$INSTALL_DIR" ]; then
-    echo "Updating Trident..."
-    git -C "$INSTALL_DIR" pull
-else
-    echo "Cloning Trident..."
+if [ -f "$SCRIPT_DIR/main.py" ] && [ -d "$SCRIPT_DIR/.git" ]; then
+    INSTALL_DIR=$SCRIPT_DIR
+elif [ ! -d "$INSTALL_DIR/.git" ]; then
     git clone --depth=1 "$REPO_URL" "$INSTALL_DIR"
-fi
-
-# Install required packages using the detected AUR helper (only if missing)
-echo "Installing required packages..."
-$aur_helper -Syy --needed --devel --noconfirm "${PACKAGES[@]}" || true
-
-echo "Installing gray-git..."
-yes | $aur_helper -Syy --needed --devel --noconfirm gray-git || true
-
-echo "Installing required fonts..."
-
-FONT_URL="https://github.com/zed-industries/zed-fonts/releases/download/1.2.0/zed-sans-1.2.0.zip"
-FONT_DIR="$HOME/.fonts/zed-sans"
-TEMP_ZIP="/tmp/zed-sans-1.2.0.zip"
-
-# Check if fonts are already installed
-if [ ! -d "$FONT_DIR" ]; then
-    echo "Downloading fonts from $FONT_URL..."
-    curl -L -o "$TEMP_ZIP" "$FONT_URL"
-
-    echo "Extracting fonts to $FONT_DIR..."
-    mkdir -p "$FONT_DIR"
-    unzip -o "$TEMP_ZIP" -d "$FONT_DIR"
-
-    echo "Cleaning up..."
-    rm "$TEMP_ZIP"
 else
-    echo "Fonts are already installed. Skipping download and extraction."
-fi
-
-# Copy local fonts if not already present
-if [ ! -d "$HOME/.fonts/tabler-icons" ]; then
-    echo "Copying local fonts to $HOME/.fonts/tabler-icons..."
-    mkdir -p "$HOME/.fonts/tabler-icons"
-    cp -r "$INSTALL_DIR/assets/fonts/"* "$HOME/.fonts"
-else
-    echo "Local fonts are already installed. Skipping copy."
-fi
-
-python "$INSTALL_DIR/config/config.py"
-echo "Starting Trident..."
-killall trident 2>/dev/null || true
-uwsm app -- python "$INSTALL_DIR/main.py" > /dev/null 2>&1 & disown
-
-echo "Doing Fallback Image..."
-cp "$INSTALL_DIR/assets/wallpapers_example/example-1.jpg" ~/.current.wall
-
-if [ $PARU_EXISTS_INITIALLY -eq 0 ]; then
-    echo "The script installed paru-bin. Do you want to keep it? (y/n)"
-    read -r choice
-    if [[ "$choice" =~ ^[Nn]$ ]]; then
-        echo "Uninstalling paru-bin..."
-        sudo pacman -Rns --noconfirm paru-bin
+    echo "Using existing checkout: $INSTALL_DIR"
+    if [ -n "$(git -C "$INSTALL_DIR" status --porcelain)" ]; then
+        echo "Checkout has local changes; skipping update."
     else
-        echo "Keeping paru-bin."
+        git -C "$INSTALL_DIR" pull --ff-only
     fi
 fi
 
-echo "If you see a transparent bar change the wallpaper from the notch"
-echo "Backup your hypridle and hyprlock config before accepting in config"
+. /etc/os-release
 
-echo "Installation complete."
+manifest_packages() {
+    sed -E 's/[[:space:]]*#.*$//; /^[[:space:]]*$/d' "$1"
+}
+
+install_arch() {
+    local helper=""
+    if command -v paru >/dev/null; then helper=paru
+    elif command -v yay >/dev/null; then helper=yay
+    else
+        echo "Arch needs paru or yay to install official and AUR dependencies." >&2
+        echo "Install one, then rerun this script." >&2
+        exit 1
+    fi
+    mapfile -t packages < <(manifest_packages "$INSTALL_DIR/requirements-arch.txt")
+    "$helper" -S --needed --noconfirm "${packages[@]}"
+}
+
+install_debian() {
+    local package missing
+    local -a available=() unavailable=()
+    sudo apt-get update
+    while IFS= read -r package; do
+        if apt-cache show "$package" >/dev/null 2>&1; then
+            available+=("$package")
+        else
+            unavailable+=("$package")
+        fi
+    done < <(manifest_packages "$INSTALL_DIR/requirements-ubuntu.txt")
+    ((${#available[@]} == 0)) || sudo apt-get install -y "${available[@]}"
+    if ((${#unavailable[@]})); then
+        printf 'Unavailable from configured apt repositories: %s\n' "${unavailable[*]}"
+        echo "Install missing Hyprland ecosystem tools using distro-supported sources; see install.md."
+    fi
+}
+
+case "${TRIDENT_SKIP_PACKAGES:-0}:${ID_LIKE:-} $ID" in
+    1:*) echo "Skipping system packages by request." ;;
+    *:*arch*) install_arch ;;
+    *:*debian*|*:*ubuntu*) install_debian ;;
+    *)
+        echo "Unsupported package manager for $PRETTY_NAME."
+        echo "Install dependencies from requirements-arch.txt or requirements-ubuntu.txt, then rerun with TRIDENT_SKIP_PACKAGES=1."
+        [ "${TRIDENT_SKIP_PACKAGES:-0}" = 1 ] || exit 1
+        ;;
+esac
+
+PYTHON=$(command -v python3 || command -v python)
+if [[ "${ID_LIKE:-} $ID" != *arch* ]]; then
+    "$PYTHON" -m venv --system-site-packages "$INSTALL_DIR/.venv"
+    PYTHON="$INSTALL_DIR/.venv/bin/python"
+    "$PYTHON" -m pip install --upgrade pip
+    "$PYTHON" -m pip install -r "$INSTALL_DIR/requirements.txt"
+    "$PYTHON" -m pip install "git+https://github.com/Fabric-Development/fabric.git"
+fi
+
+mkdir -p "$FONT_DIR/zed-sans"
+if [ ! -f "$FONT_DIR/zed-sans/ZedSans-Regular.ttf" ]; then
+    TEMP_DIR=$(mktemp -d)
+    curl -fL "https://github.com/zed-industries/zed-fonts/releases/download/1.2.0/zed-sans-1.2.0.zip" -o "$TEMP_DIR/zed-sans.zip"
+    unzip -oq "$TEMP_DIR/zed-sans.zip" -d "$FONT_DIR/zed-sans"
+fi
+cp -R -n "$INSTALL_DIR/assets/fonts/." "$FONT_DIR/"
+fc-cache -f
+chmod +x "$INSTALL_DIR"/scripts/*.sh "$INSTALL_DIR"/scripts/*.py
+
+"$PYTHON" "$INSTALL_DIR/scripts/configure_hyprland.py" --install-dir "$INSTALL_DIR"
+cd "$INSTALL_DIR"
+"$PYTHON" -c 'from config.settings_utils import load_bind_vars, start_config; load_bind_vars(); start_config()'
+
+if [ ! -e "$HOME/.current.wall" ]; then
+    ln -s "$INSTALL_DIR/assets/wallpapers_example/example-1.jpg" "$HOME/.current.wall"
+fi
+
+if ! command -v agent-deck >/dev/null; then
+    echo "Optional Agent Deck integration disabled until agent-deck is installed and on PATH."
+fi
+
+echo "Installation complete. Restart Trident or log into Hyprland."

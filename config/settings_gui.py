@@ -185,6 +185,7 @@ class HyprConfGUI(Window):
                 "suffix_restart_inspector",
             ),
             ("UI Debug Picker", "prefix_ui_debug", "suffix_ui_debug"),
+            ("Agent Deck", "prefix_agent_deck", "suffix_agent_deck"),
         ]
 
         for i, (label_text, prefix_key, suffix_key) in enumerate(bindings):

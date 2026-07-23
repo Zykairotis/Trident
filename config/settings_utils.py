@@ -3,6 +3,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -237,6 +238,13 @@ def generate_hyprconf() -> str:
     Generate the Hypr configuration string using the current bind_vars.
     """
     home = os.path.expanduser("~")
+    python_candidates = (
+        Path(home) / ".config" / APP_NAME / ".venv" / "bin" / "python",
+        Path(home) / ".venv" / "bin" / "python",
+    )
+    runtime_python = next(
+        (str(path) for path in python_candidates if path.is_file()), sys.executable
+    )
     # Determine animation type based on bar position
     bar_position = bind_vars.get("bar_position", "Top")
     is_vertical = bar_position in ["Left", "Right"]
@@ -305,7 +313,7 @@ layerrule {{
 }}
 """
 
-    return f"""exec-once = uwsm-app {home}/.venv/bin/python {home}/.config/{APP_NAME}/main.py
+    return f"""exec-once = uwsm-app {runtime_python} {home}/.config/{APP_NAME}/main.py
 exec = pgrep -x "hypridle" > /dev/null || uwsm app -- hypridle
 exec-once = uwsm app -- swww-daemon
 exec-once =  wl-paste --type text --watch cliphist store
@@ -314,7 +322,7 @@ exec-once =  wl-paste --type image --watch cliphist store
 $fabricSend = fabric-cli exec {APP_NAME}
 $tridentMessage = notify-send "Trident" "FIRE IN THE HOLE‼️🗣️🔥🕳️" -i "{home}/.config/{APP_NAME}/assets/av.png" -A "🗣️" -A "🔥" -A "🕳️" -a "Source Code"
 
-bind = {bind_vars.get('prefix_restart', 'SUPER ALT')}, {bind_vars.get('suffix_restart', 'B')}, exec, killall {APP_NAME}; uwsm-app {home}/.venv/bin/python {home}/.config/{APP_NAME}/main.py # Reload {APP_NAME_CAP}
+bind = {bind_vars.get('prefix_restart', 'SUPER ALT')}, {bind_vars.get('suffix_restart', 'B')}, exec, killall {APP_NAME}; uwsm-app {runtime_python} {home}/.config/{APP_NAME}/main.py # Reload {APP_NAME_CAP}
 bind = {bind_vars.get('prefix_msg', 'SUPER')}, {bind_vars.get('suffix_msg', 'A')}, exec, $tridentMessage # Message
 bind = {bind_vars.get('prefix_dash', 'SUPER')}, {bind_vars.get('suffix_dash', 'D')}, exec, $fabricSend 'notch.open_notch("dashboard")' # Dashboard
 bind = {bind_vars.get('prefix_bluetooth', 'SUPER')}, {bind_vars.get('suffix_bluetooth', 'B')}, exec, $fabricSend 'notch.open_notch("bluetooth")' # Bluetooth
@@ -331,10 +339,10 @@ bind = {bind_vars.get('prefix_emoji', 'SUPER')}, {bind_vars.get('suffix_emoji', 
 bind = {bind_vars.get('prefix_power', 'SUPER')}, {bind_vars.get('suffix_power', 'ESCAPE')}, exec, $fabricSend 'notch.open_notch("power")' # Power Menu
 bind = {bind_vars.get('prefix_caffeine', 'SUPER SHIFT')}, {bind_vars.get('suffix_caffeine', 'M')}, exec, $fabricSend 'notch.dashboard.widgets.buttons.caffeine_button.toggle_inhibit(external=True)' # Toggle Caffeine
 bind = {bind_vars.get('prefix_css', 'SUPER SHIFT')}, {bind_vars.get('suffix_css', 'B')}, exec, $fabricSend 'app.set_css()' # Reload CSS
-bind = SUPER SHIFT, A, exec, $fabricSend 'bar.agent_session_lane.toggle_popover()' # Agent Deck
-bind = {bind_vars.get('prefix_restart_inspector', 'SUPER CTRL ALT')}, {bind_vars.get('suffix_restart_inspector', 'B')}, exec, killall {APP_NAME}; uwsm-app {home}/.venv/bin/python {home}/.config/{APP_NAME}/main.py # Restart with inspector
+bind = {bind_vars.get('prefix_agent_deck', 'SUPER SHIFT')}, {bind_vars.get('suffix_agent_deck', 'A')}, exec, $fabricSend 'bar.agent_session_lane.toggle_popover()' # Agent Deck
+bind = {bind_vars.get('prefix_restart_inspector', 'SUPER CTRL ALT')}, {bind_vars.get('suffix_restart_inspector', 'B')}, exec, killall {APP_NAME}; uwsm-app {runtime_python} {home}/.config/{APP_NAME}/main.py # Restart with inspector
 bind = {bind_vars.get('prefix_ui_debug', 'SUPER CTRL')}, {bind_vars.get('suffix_ui_debug', 'I')}, exec, $fabricSend 'ui_debug.arm_dropper()' # Pick Trident UI element
-bind = {bind_vars["prefix_config"]}, {bind_vars["suffix_config"]}, exec,uwsm app -- {home}/.venv/bin/python {home}/.config/{APP_NAME}/config/config.py
+bind = {bind_vars["prefix_config"]}, {bind_vars["suffix_config"]}, exec,uwsm app -- {runtime_python} {home}/.config/{APP_NAME}/config/config.py
 bind = {bind_vars.get("prefix_mixer", "SUPER")}, {bind_vars.get("suffix_mixer", "M")}, exec, $fabricSend 'notch.open_notch("mixer")' # Audio Mixer
 
 submap = ui-debug
