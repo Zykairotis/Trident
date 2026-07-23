@@ -69,6 +69,12 @@
   color: var(--background);
 }
 
+#hyprland-window {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
 #hyprland-window label {
   margin: 0px 8px;
 }
@@ -148,7 +154,7 @@
   min-width: 34px;
   min-height: 34px;
   border-radius: 999px;
-  background-color: var(--surface);
+  background-color: alpha(var(--shadow), 0.92);
   border: 1px solid alpha(var(--primary), 0.38);
 }
 
@@ -157,7 +163,7 @@
 #compact-user-label-pill {
   min-height: 34px;
   border-radius: 999px;
-  background-color: var(--surface);
+  background-color: alpha(var(--shadow), 0.92);
   border: 1px solid alpha(var(--foreground), 0.14);
 }
 
