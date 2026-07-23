@@ -262,9 +262,11 @@ def generate_hyprconf() -> str:
         vibrancy = {vibrancy:.3f}
         vibrancy_darkness = 0.08"""
     else:
-        glass_properties = ""
-        # Preserve Trident's original compositor blur configuration while the
-        # optional glass material is disabled.
+        glass_properties = """    blur = off
+    blur_popups = off
+"""
+        # Keep global compositor defaults minimal while explicitly disabling
+        # blur on Trident layers below.
         blur_effect_settings = """        size = 1
         passes = 3
         new_optimizations = true

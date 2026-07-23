@@ -32,6 +32,18 @@
   border-color: transparent;
 }
 
+.glass-enabled #active-window-icon-pill,
+.glass-enabled #compact-user-mark-pill,
+.glass-enabled #active-window-box.active-window-style-archflow #hyprland-window,
+.glass-enabled #active-window-box.active-window-style-archflow-v2 #hyprland-window,
+.glass-enabled #compact-user-label-pill,
+.glass-enabled #player-small.active-window-style-archflow #compact-mpris-icon,
+.glass-enabled #player-small.active-window-style-archflow-v2 #compact-mpris-icon,
+.glass-enabled #player-small.active-window-style-archflow-v2 #compact-mpris > box:last-child,
+.glass-enabled #player-small.active-window-style-archflow #compact-mpris-content {
+  background-color: var(--glass-compact-bg);
+}
+
 /* Expanded pages own one larger, lighter shell. */
 .glass-enabled #notch-content.open,
 .glass-enabled #notch-content.open.panel,

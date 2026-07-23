@@ -148,7 +148,7 @@
   min-width: 34px;
   min-height: 34px;
   border-radius: 999px;
-  background-color: var(--glass-compact-bg);
+  background-color: var(--surface);
   border: 1px solid alpha(var(--primary), 0.38);
 }
 
@@ -157,7 +157,7 @@
 #compact-user-label-pill {
   min-height: 34px;
   border-radius: 999px;
-  background-color: var(--glass-compact-bg);
+  background-color: var(--surface);
   border: 1px solid alpha(var(--foreground), 0.14);
 }
 
@@ -200,14 +200,14 @@
   min-height: 32px;
   margin: 0 8px 0 0;
   border-radius: 999px;
-  background-color: var(--glass-compact-bg);
+  background-color: var(--surface);
   border: 1px solid alpha(var(--primary), 0.38);
 }
 
 #player-small.active-window-style-archflow-v2 #compact-mpris > box:last-child {
   min-height: 34px;
   border-radius: 999px;
-  background-color: var(--glass-compact-bg);
+  background-color: var(--surface);
   border: 1px solid alpha(var(--foreground), 0.14);
 }
 
@@ -219,7 +219,7 @@
 #player-small.active-window-style-archflow #compact-mpris-content {
   min-height: 34px;
   border-radius: 999px;
-  background-color: var(--glass-compact-bg);
+  background-color: var(--surface);
   border: 1px solid alpha(var(--foreground), 0.14);
 }
 
