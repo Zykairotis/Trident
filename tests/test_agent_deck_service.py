@@ -9,7 +9,23 @@ from pathlib import Path
 os.environ["XDG_STATE_HOME"] = tempfile.mkdtemp(prefix="trident-agent-test-")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from services.agent_deck import AgentDeckService, AgentSession
+from services.agent_deck import AgentDeckService, AgentSession, normalize_agent_tool
+
+for raw, expected in {
+    "codex": "codex",
+    "/usr/bin/codex-cli --quiet": "codex",
+    "claude code": "claude",
+    "claude-code": "claude",
+    "open code": "opencode",
+    "open-code": "opencode",
+    "opencode": "opencode",
+    "pi-cli": "pi",
+    "/home/me/bin/piv --profile fast": "pi",
+    "hermes-agent-cli": "hermes",
+}.items():
+    assert normalize_agent_tool(raw) == expected
+
+assert AgentSession.from_json({"id": "1", "tool": "shell", "command": "piv"}).tool == "pi"
 
 
 def session(status: str) -> AgentSession:

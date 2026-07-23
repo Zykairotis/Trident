@@ -61,6 +61,8 @@ DEFAULTS = {
     "suffix_restart_inspector": "B",
     "prefix_ui_debug": "SUPER CTRL",
     "suffix_ui_debug": "I",
+    "prefix_agent_deck": "SUPER SHIFT",
+    "suffix_agent_deck": "A",
     "bar_position": "Top",  # New default position setting
     "vertical": False,  # Kept for backward compatibility
     "centered_bar": False,

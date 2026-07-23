@@ -7,18 +7,11 @@ from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango
 
 import config.data as data
 from modules.agent_deck import STATUS_LABELS, display_path
-from services.agent_deck import AgentDeckService
+from services.agent_deck import AgentDeckService, normalize_agent_tool
 from widgets.wayland import WaylandWindow
 
 
 TOOL_ICON_DIR = Path(__file__).resolve().parent.parent / "assets" / "agent-tools"
-TOOL_ALIASES = {
-    "claude-code": "claude",
-    "cursor-agent": "cursor",
-    "gemini-cli": "gemini",
-    "hermes-agent": "hermes",
-    "open-code": "opencode",
-}
 
 
 class AgentSessionBar(Gtk.Box):
@@ -188,9 +181,7 @@ class AgentSessionBar(Gtk.Box):
                 "scroll to switch sessions"
             )
             self._set_tool_icon(selected.tool)
-            self.selected_tool = TOOL_ALIASES.get(
-                selected.tool.casefold(), selected.tool.casefold()
-            )
+            self.selected_tool = normalize_agent_tool(selected.tool)
             self.icon_button.set_tooltip_text(
                 f"{selected.tool.title()} · open Agent Deck sessions"
             )
@@ -234,7 +225,7 @@ class AgentSessionBar(Gtk.Box):
 
     @staticmethod
     def _tool_image(tool, size):
-        tool_key = TOOL_ALIASES.get(tool.casefold(), tool.casefold())
+        tool_key = normalize_agent_tool(tool)
         icon_path = TOOL_ICON_DIR / f"{tool_key}.svg"
         if icon_path.is_file():
             pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(

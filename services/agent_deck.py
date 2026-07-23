@@ -28,6 +28,30 @@ STATUS_ORDER = {
     "stopped": 5,
 }
 
+TOOL_ALIASES = {
+    "claude-code": "claude",
+    "codex-cli": "codex",
+    "cursor-agent": "cursor",
+    "gemini-cli": "gemini",
+    "hermes-agent": "hermes",
+    "hermes-agent-cli": "hermes",
+    "open-code": "opencode",
+    "pi-cli": "pi",
+    "piv": "pi",
+}
+
+def normalize_agent_tool(value: str) -> str:
+    """Return stable icon/tool key for known Agent Deck command names."""
+    raw = "-".join(str(value or "agent").strip().casefold().replace("_", "-").split())
+    if raw in TOOL_ALIASES:
+        return TOOL_ALIASES[raw]
+    try:
+        token = shlex.split(str(value or "agent"))[0]
+    except (ValueError, IndexError):
+        token = str(value or "agent")
+    key = Path(token).name.casefold().replace("_", "-")
+    return TOOL_ALIASES.get(key, key or "agent")
+
 
 @dataclass(frozen=True)
 class AgentSession:
@@ -46,12 +70,15 @@ class AgentSession:
 
     @classmethod
     def from_json(cls, value: dict) -> "AgentSession":
+        tool = str(value.get("tool") or "")
+        if tool.casefold() in {"", "agent", "shell"}:
+            tool = str(value.get("command") or tool or "agent")
         return cls(
             id=str(value.get("id", "")),
             title=str(value.get("title") or value.get("id") or "Agent"),
             status=str(value.get("status") or "stopped").casefold(),
             path=str(value.get("path") or ""),
-            tool=str(value.get("tool") or value.get("command") or "agent"),
+            tool=normalize_agent_tool(tool),
             group=str(value.get("group") or ""),
             profile=str(value.get("profile") or "default"),
             created_at=str(value.get("created_at") or ""),

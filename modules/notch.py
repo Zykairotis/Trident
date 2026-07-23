@@ -497,9 +497,9 @@ class Notch(Window):
             orientation="h",
             h_align="center",
             v_align="center",
-            start_children=self.corner_left,
+            start_children=None if is_archflow else self.corner_left,
             center_children=self.stack,
-            end_children=self.corner_right,
+            end_children=None if is_archflow else self.corner_right,
         )
 
         self.notch_box.add_style_class(data.PANEL_THEME.lower())
