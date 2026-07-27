@@ -1,12 +1,11 @@
-import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import time
 from threading import Thread
 
-from fabric.utils.helpers import get_relative_path
 from fabric.widgets.box import Box
 from fabric.widgets.button import Button
 from fabric.widgets.entry import Entry
@@ -19,18 +18,47 @@ import modules.icons as icons
 
 DISPLAY_LIMIT = 50
 BATCH_SIZE = 10
+# Extra settle time after focus restore before injecting paste keys.
+# Terminals need longer: Wayland clipboard ownership + shell focus lag.
+PASTE_INJECT_DELAY_MS = 80
+TERMINAL_PASTE_INJECT_DELAY_MS = 280
+CLIPBOARD_SETTLE_ATTEMPTS = 12
+CLIPBOARD_SETTLE_INTERVAL_S = 0.04
 TERMINAL_CLASSES = {
     "alacritty",
     "com.mitchellh.ghostty",
     "foot",
+    "ghostty",
     "kitty",
     "org.wezfurlong.wezterm",
     "org.wezfurlong.wezterm-gui",
     "rio",
     "terminator",
     "wezterm",
+    "wezterm-gui",
+    "wezterm-scratchpad",
     "xterm",
 }
+# Match scratchpads / renamed clients (e.g. wezterm-scratchpad).
+TERMINAL_CLASS_FRAGMENTS = (
+    "alacritty",
+    "ghostty",
+    "kitty",
+    "wezterm",
+    "foot",
+    "xterm",
+    "terminator",
+    "rio",
+)
+
+
+def _is_terminal_class(class_name: str) -> bool:
+    name = (class_name or "").casefold()
+    if not name:
+        return False
+    if name in TERMINAL_CLASSES:
+        return True
+    return any(fragment in name for fragment in TERMINAL_CLASS_FRAGMENTS)
 
 
 class ClipHistory(Box):
@@ -497,6 +525,43 @@ class ClipHistory(Box):
             "binary" in content.lower() and any(ext in content.lower() for ext in ["jpg", "jpeg", "png", "bmp", "gif"])
         )
 
+    @staticmethod
+    def _clipboard_matches(expected: bytes, actual: bytes) -> bool:
+        """Compare clipboard bytes, tolerating trailing newline differences."""
+        if actual == expected:
+            return True
+        return actual.rstrip(b"\n\r") == expected.rstrip(b"\n\r")
+
+    def _copy_decoded_to_clipboard(self, payload: bytes) -> None:
+        """Publish payload via wl-copy and wait until the selection has settled.
+
+        Terminals paste immediately on Ctrl+Shift+V. If we inject keys before
+        the compositor finishes taking ownership of the new selection, the
+        previous clipboard contents get pasted instead.
+        """
+        subprocess.run(["wl-copy"], input=payload, check=True)
+        # Small images/binary can be large; only settle-check a prefix sample
+        # when the payload is huge so we do not stall the UI thread pool.
+        sample = payload if len(payload) <= 256 * 1024 else payload[:4096]
+        for _ in range(CLIPBOARD_SETTLE_ATTEMPTS):
+            try:
+                pasted = subprocess.run(
+                    ["wl-paste", "--no-newline"],
+                    capture_output=True,
+                    timeout=1,
+                    check=False,
+                )
+            except (FileNotFoundError, subprocess.TimeoutExpired):
+                break
+            actual = pasted.stdout or b""
+            if len(payload) <= 256 * 1024:
+                if self._clipboard_matches(payload, actual):
+                    return
+            else:
+                if actual.startswith(sample) or sample.startswith(actual[: len(sample)]):
+                    return
+            time.sleep(CLIPBOARD_SETTLE_INTERVAL_S)
+
     def paste_item(self, item_id, paste_into_window: bool = False):
         """Copy selected item to clipboard; optionally Ctrl+V into last active window."""
         session_generation = self._session_generation
@@ -506,13 +571,9 @@ class ClipHistory(Box):
                 result = subprocess.run(
                     ["cliphist", "decode", item_id],
                     capture_output=True,
-                    check=True
+                    check=True,
                 )
-                subprocess.run(
-                    ["wl-copy"],
-                    input=result.stdout,
-                    check=True
-                )
+                self._copy_decoded_to_clipboard(result.stdout)
                 GLib.idle_add(
                     self._finish_clipboard_action,
                     paste_into_window,
@@ -533,94 +594,170 @@ class ClipHistory(Box):
     def _send_paste_shortcut(self, target):
         if target is None:
             return
-        terminal_target = target.class_name in TERMINAL_CLASSES
+        terminal_target = _is_terminal_class(target.class_name)
         modifiers = "CTRL SHIFT" if terminal_target else "CTRL"
+        inject_delay_ms = (
+            TERMINAL_PASTE_INJECT_DELAY_MS
+            if terminal_target
+            else PASTE_INJECT_DELAY_MS
+        )
         self._last_paste_debug = {
-            "state": "sendshortcut",
+            "state": "scheduled",
             "terminal": terminal_target,
+            "class": target.class_name,
+            "delay_ms": inject_delay_ms,
         }
-        if not terminal_target and not target.xwayland:
-            try:
-                reply = self.notch._hyprland_connection.send_command(
-                    f"/dispatch sendshortcut {modifiers},keycode:47,address:{target.address}"
-                )
-                response = reply.reply.decode(errors="replace").strip()
-                if response == "ok":
-                    self._last_paste_debug["state"] = "sendshortcut-finished"
-                    return
-            except Exception:
-                pass
 
+        # wtype -s is a short secondary pause right before the key event.
+        wtype_pre_type_ms = 40
         if terminal_target:
+            # Terminals: Ctrl+Shift+V. Do NOT use hyprland sendshortcut here —
+            # it often returns "ok" without the emulator actually pasting, which
+            # short-circuited the real wtype/ydotool path and made Shift+Enter
+            # appear completely broken.
             wtype_command = [
-                "wtype", "-s", "20", "-M", "ctrl", "-M", "shift", "-k", "v",
-                "-m", "shift", "-m", "ctrl",
+                "wtype",
+                "-s",
+                str(wtype_pre_type_ms),
+                "-M",
+                "ctrl",
+                "-M",
+                "shift",
+                "-k",
+                "v",
+                "-m",
+                "shift",
+                "-m",
+                "ctrl",
             ]
             ydotool_command = [
-                "ydotool", "key", "29:1", "42:1", "47:1",
-                "47:0", "42:0", "29:0",
+                "ydotool",
+                "key",
+                "--",
+                "29:1",
+                "42:1",
+                "47:1",
+                "47:0",
+                "42:0",
+                "29:0",
             ]
         else:
             wtype_command = [
-                "wtype", "-s", "20", "-M", "ctrl", "-k", "v", "-m", "ctrl"
+                "wtype",
+                "-s",
+                str(wtype_pre_type_ms),
+                "-M",
+                "ctrl",
+                "-k",
+                "v",
+                "-m",
+                "ctrl",
             ]
             ydotool_command = [
-                "ydotool", "key", "29:1", "47:1", "47:0", "29:0"
+                "ydotool",
+                "key",
+                "--",
+                "29:1",
+                "47:1",
+                "47:0",
+                "29:0",
             ]
-        def _do_paste():
+
+        def _try_sendshortcut() -> bool:
+            # GUI apps only. Must run on the GTK main thread.
+            if terminal_target or target.xwayland:
+                return False
+            try:
+                # Prefer key name "v" — keycode form is flaky across Hyprland builds.
+                reply = self.notch._hyprland_connection.send_command(
+                    f"/dispatch sendshortcut {modifiers},v,address:{target.address}"
+                )
+                response = reply.reply.decode(errors="replace").strip()
+                self._last_paste_debug["sendshortcut_response"] = response
+                if response == "ok":
+                    self._last_paste_debug["state"] = "sendshortcut-finished"
+                    return True
+            except Exception as error:
+                self._last_paste_debug["sendshortcut_error"] = str(error)
+            return False
+
+        def _do_key_injection():
+            # Re-assert focus right before injecting keys. Layer-shell close can
+            # leave focus on an unexpected surface even after the earlier restore.
+            try:
+                subprocess.run(
+                    [
+                        "hyprctl",
+                        "dispatch",
+                        "focuswindow",
+                        f"address:{target.address}",
+                    ],
+                    capture_output=True,
+                    timeout=1,
+                    check=False,
+                )
+                time.sleep(0.05)
+            except (FileNotFoundError, subprocess.TimeoutExpired):
+                pass
+
             ydotool_environment = os.environ.copy()
             user_socket = f"/run/user/{os.getuid()}/.ydotool_socket"
             if os.path.exists(user_socket):
                 ydotool_environment["YDOTOOL_SOCKET"] = user_socket
 
-            if terminal_target:
-                try:
-                    result = subprocess.run(
-                        ydotool_command,
-                        capture_output=True,
-                        timeout=2,
-                        env=ydotool_environment,
-                    )
-                    self._last_paste_debug.update(
-                        state="ydotool-finished",
-                        socket=ydotool_environment.get("YDOTOOL_SOCKET"),
-                        returncode=result.returncode,
-                        stderr=result.stderr.decode(errors="replace").strip(),
-                    )
-                    if result.returncode == 0:
-                        return
-                except (FileNotFoundError, subprocess.TimeoutExpired):
-                    pass
-
+            # Prefer wtype (Wayland-native) over ydotool.
             try:
                 result = subprocess.run(
                     wtype_command,
                     capture_output=True,
-                    timeout=2,
+                    timeout=3,
                 )
-            except (FileNotFoundError, subprocess.TimeoutExpired):
+                self._last_paste_debug.update(
+                    state="wtype-finished",
+                    returncode=result.returncode,
+                    stderr=result.stderr.decode(errors="replace").strip(),
+                )
+                if result.returncode == 0:
+                    return
+            except (FileNotFoundError, subprocess.TimeoutExpired) as error:
                 result = None
+                self._last_paste_debug["wtype_error"] = str(error)
 
-            if result is None or result.returncode != 0:
-                try:
-                    result = subprocess.run(
-                        ydotool_command,
-                        capture_output=True,
-                        timeout=2,
-                        env=ydotool_environment,
-                    )
-                    if result.returncode != 0:
-                        print(
-                            f"[cliphist] paste fallback failed: "
-                            f"{result.stderr.decode(errors='replace').strip()}",
-                            file=sys.stderr,
-                        )
-                except Exception as error:
+            if terminal_target:
+                time.sleep(0.05)
+            try:
+                result = subprocess.run(
+                    ydotool_command,
+                    capture_output=True,
+                    timeout=3,
+                    env=ydotool_environment,
+                )
+                self._last_paste_debug.update(
+                    state="ydotool-finished",
+                    socket=ydotool_environment.get("YDOTOOL_SOCKET"),
+                    returncode=result.returncode,
+                    stderr=result.stderr.decode(errors="replace").strip(),
+                )
+                if result.returncode != 0:
                     print(
-                        f"[cliphist] paste fallback failed: {error}",
+                        f"[cliphist] paste fallback failed: "
+                        f"{result.stderr.decode(errors='replace').strip()}",
                         file=sys.stderr,
                     )
-        Thread(target=_do_paste, daemon=True).start()
+            except Exception as error:
+                print(
+                    f"[cliphist] paste fallback failed: {error}",
+                    file=sys.stderr,
+                )
+
+        def _on_inject_delay():
+            # Wait so focus restore + wl-copy ownership finish before paste.
+            if _try_sendshortcut():
+                return False
+            Thread(target=_do_key_injection, daemon=True).start()
+            return False
+
+        GLib.timeout_add(inject_delay_ms, _on_inject_delay)
 
     def delete_item(self, item_id):
         """Delete the selected clipboard item without blocking GTK."""
@@ -666,11 +803,16 @@ class ClipHistory(Box):
             return True
         elif event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
             paste_into_window = bool(event.state & Gdk.ModifierType.SHIFT_MASK)
-            hovered_item_id = self._get_hovered_item_id()
-            if paste_into_window and hovered_item_id is not None:
-                self.paste_item(hovered_item_id, paste_into_window=True)
-            else:
+            # Prefer keyboard selection. Hover used to win on Shift+Enter and
+            # could paste a different row than the highlighted one.
+            if self.selected_index != -1:
                 self.use_selected_item(paste_into_window=paste_into_window)
+            else:
+                hovered_item_id = self._get_hovered_item_id()
+                if hovered_item_id is not None:
+                    self.paste_item(
+                        hovered_item_id, paste_into_window=paste_into_window
+                    )
             return True
         elif event.keyval == Gdk.KEY_Delete:
             self.delete_selected_item()

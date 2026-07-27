@@ -715,8 +715,15 @@ class Notch(Window):
             if active == target.address or attempts >= 20:
                 self._focus_verify_source_id = None
                 self._focus_return_target = None
-                if after_focus and active == target.address:
-                    GLib.timeout_add(400, lambda: (after_focus(target), False)[1])
+                if after_focus:
+                    # Always hand off after the focus attempt. Clip-history paste
+                    # re-focuses the target itself; skipping here made Shift+Enter
+                    # silently do nothing when verify timed out.
+                    focused = active == target.address
+                    delay_ms = 400 if focused else 120
+                    GLib.timeout_add(
+                        delay_ms, lambda: (after_focus(target), False)[1]
+                    )
                 return False
             return True
 

@@ -4,6 +4,35 @@ Local development log for Trident. Newest first. Format: date heading, short sum
 
 ---
 
+## 2026-07-27 — Clipboard Shift+Enter paste (terminals)
+
+### Bug report
+
+**Symptom:** Super+V clipboard history opened fine, but **Shift+Enter** / **Shift+click** paste into the last active app often did nothing, or pasted the **wrong** (previous) text. Failure was worst in **terminals** (WezTerm, including `wezterm-scratchpad`); browsers/other GUI apps were more reliable.
+
+**Root cause:**
+
+1. Hyprland `sendshortcut` returned `ok` for terminals without the emulator actually pasting, so Trident short-circuited and never ran `wtype` / `ydotool`.
+2. Some terminal classes (e.g. `wezterm-scratchpad`) were not recognized → plain Ctrl+V instead of Ctrl+Shift+V.
+3. Paste keys could fire before `wl-copy` ownership settled → previous clipboard contents inserted.
+4. Focus-restore verify timeout dropped the paste callback entirely.
+5. Shift+Enter preferred the hovered row over the keyboard selection.
+
+### Fixed
+
+- Terminals skip `sendshortcut` and use delayed **Ctrl+Shift+V** via `wtype`, then `ydotool`
+- Broader terminal class matching (scratchpads / renamed clients)
+- Wait for clipboard settle after `cliphist decode` → `wl-copy` before closing the panel
+- Extra inject delay after focus restore (longer for terminals); re-focus target before key inject
+- Focus restore still hands off paste when verify does not confirm focus in time
+- Shift+Enter prefers keyboard selection over pointer hover
+
+### Changed
+
+- Regression tests for terminal matching, clipboard settle, selection preference, and paste fallback order
+
+---
+
 ## 2026-07-18 — Agent Deck desktop control
 
 Agent Deck sessions now stay visible in the top bar, open into an anchored action dropdown, and share one live service with a dedicated dashboard page and lifecycle notifications.

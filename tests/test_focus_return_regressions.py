@@ -42,10 +42,46 @@ def test_paste_fallback_order():
         CLIPHIST.index("def _send_paste_shortcut"):
         CLIPHIST.index("def delete_item")
     ]
-    assert paste_code.index("sendshortcut") < paste_code.index("wtype_command")
+    # Runtime order: delayed inject → (GUI) sendshortcut → wtype → ydotool.
+    assert "_on_inject_delay" in paste_code
+    assert paste_code.index("_try_sendshortcut") < paste_code.index(
+        "_do_key_injection"
+    )
     assert paste_code.index("wtype_command") < paste_code.index("ydotool_command")
-    assert "keycode:47" in paste_code
+    # Terminals must never short-circuit on sendshortcut (false "ok").
+    assert "if terminal_target or target.xwayland" in paste_code
     assert 'response == "ok"' in paste_code
+    # Terminals must use Ctrl+Shift+V, not plain Ctrl+V.
+    assert "CTRL SHIFT" in paste_code
+    assert "TERMINAL_PASTE_INJECT_DELAY_MS" in CLIPHIST
+    # GUI sendshortcut uses key name, not flaky keycode form.
+    assert ",v,address:" in paste_code
+
+
+def test_terminal_class_matching_covers_scratchpads():
+    assert "wezterm-scratchpad" in CLIPHIST
+    assert "def _is_terminal_class" in CLIPHIST
+    assert "TERMINAL_CLASS_FRAGMENTS" in CLIPHIST
+
+
+def test_clipboard_settle_before_paste():
+    paste_code = CLIPHIST[
+        CLIPHIST.index("def paste_item"):
+        CLIPHIST.index("def delete_item")
+    ]
+    assert "_copy_decoded_to_clipboard" in paste_code
+    assert "wl-paste" in CLIPHIST
+
+
+def test_shift_enter_prefers_keyboard_selection():
+    key_code = CLIPHIST[
+        CLIPHIST.index("def on_search_entry_key_press"):
+        CLIPHIST.index("def _get_hovered_item_id")
+    ]
+    assert "self.selected_index != -1" in key_code
+    assert key_code.index("self.selected_index != -1") < key_code.index(
+        "_get_hovered_item_id"
+    )
 
 
 def test_fixed_focus_delays_removed():
